@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minhas contas</title>
+<link rel="manifest" href="app-contas.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-contas-192.png">
+<link rel="apple-touch-icon" href="icone-contas-180.png">
+<meta name="apple-mobile-web-app-title" content="Minhas contas">
+<meta name="theme-color" content="#141414">
+<style>
+  html,body{height:100%;margin:0}
+  body{background:#141414;color:#C9C9C4;font:500 15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
+  img{width:88px;height:88px;border-radius:20px;display:block;margin:0 auto 18px}
+  a{display:inline-block;margin-top:18px;padding:12px 20px;border-radius:10px;background:#D4F25A;color:#141414;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <img src="icone-contas-180.png" alt="">
+  <div id="msg">Para ter este atalho com a logo:<br>toque em <b>Compartilhar</b> e depois em<br><b>Adicionar à Tela de Início</b>.</div>
+  <a id="ir" href="https://claude.ai/artifact/8Pm8NTW3pG2xHoVnm3iWEG">Abrir painel</a>
+</main>
+<script>
+  // Atalho com a logo: leva direto ao painel "Minhas contas" no Claude.
+  // Os dados ficam no Claude; esta página não guarda nada.
+  var PAINEL = 'https://claude.ai/artifact/8Pm8NTW3pG2xHoVnm3iWEG';
+  var doAtalho = /[?&]abrir=1/.test(location.search) || navigator.standalone === true ||
+    (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (doAtalho) {
+    document.getElementById('msg').textContent = 'Abrindo Minhas contas…';
+    setTimeout(function(){ location.replace(PAINEL); }, 300);
+  } else {
+    // O atalho salvo na Tela de Início guarda este endereço, que abre direto o painel.
+    try { history.replaceState(null, '', location.pathname + '?abrir=1'); } catch (e) {}
+  }
+</script>
+</body>
+</html>
