@@ -3,13 +3,14 @@
   "name": "Minhas contas",
   "short_name": "Minhas contas",
   "lang": "pt-BR",
-  "start_url": "./?abrir=1",
+  "start_url": "./",
   "scope": "./",
-  "display": "browser",
-  "background_color": "#141414",
-  "theme_color": "#141414",
+  "display": "standalone",
+  "background_color": "#0f1b33",
+  "theme_color": "#eef2f9",
   "icons": [
     { "src": "icone-contas-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icone-contas-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "icone-contas-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone-contas-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
