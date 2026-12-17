@@ -404,6 +404,10 @@ input[type=range]{min-height:0;padding:0;accent-color:var(--ink);width:100%;bord
 @media(max-width:600px){.fields{grid-template-columns:1fr}input,select{font-size:16px;min-height:44px}#toast{bottom:84px}.badges{grid-template-columns:1fr}}
 
 /* ===== conexão com a planilha ===== */
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font:600 var(--t-14) Manrope,sans-serif;cursor:pointer}
+.gbtn:hover{background:var(--surface-2)}.pnota{font-size:var(--t-12);color:var(--mute);margin:10px 0 18px}
+.palt{border-top:1px solid var(--line);padding-top:12px}.palt summary{cursor:pointer;font-size:var(--t-13);font-weight:600;color:var(--ink-2);margin-bottom:12px}
+.btnlink{display:inline-flex;align-items:center;padding:6px 12px;border-radius:10px;border:1px solid var(--line-2);color:var(--ink);text-decoration:none;font-size:var(--t-13);font-weight:500}
 .pint{margin:0 0 12px;color:var(--ink-2)}
 .passos{margin:0 0 16px;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:var(--t-13);color:var(--ink-2)}.passos li{padding-left:4px}.passos b{color:var(--ink);font-weight:600}.passos button{margin-top:8px}
 .pmsg{min-height:1.2em;font-size:var(--t-13);color:var(--ink-2);margin:6px 0 12px}
@@ -555,12 +559,15 @@ svg .pr{fill:none;stroke:var(--c);stroke-linecap:round;transition:stroke-dashoff
   <div class="sec"><h3>Backup</h3><p>Baixe a planilha do ano para conferir ou mandar ao contador, ou uma cópia completa para restaurar depois.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="expCsv">Planilha do ano (.csv)</button><button type="button" id="expJson">Cópia completa (.json)</button><button type="button" id="impJson">Restaurar cópia</button></div>
     <input type="file" id="impArq" accept=".json,application/json" hidden><p id="bkTxt"></p></div>
-  <div class="sec"><h3>Seus dados</h3><p id="store">Carregando…</p><div class="acts" id="plActs" hidden><button type="button" class="sm" id="plSync">Atualizar agora</button><button type="button" class="sm ghost" id="plTrocar">Conectar outra planilha</button></div></div>
+  <div class="sec"><h3>Seus dados</h3><p id="store">Carregando…</p><div class="acts" id="plActs" hidden><button type="button" class="sm" id="plSync">Atualizar agora</button><a class="sm btnlink" id="plAbrir" target="_blank" rel="noopener" hidden>Abrir minha planilha</a><button type="button" class="sm ghost" id="plTrocar">Conectar outra planilha</button></div></div>
 </div>
 
 <div class="fm" id="fp" hidden>
-  <div class="dh"><h2>Conectar sua planilha</h2><button type="button" class="ghost icon sm" data-fechar="1" aria-label="Fechar"><i data-ic="x"></i></button></div>
-  <p class="pint">Seus dados ficam numa planilha Google sua, iguais no celular e no computador. Faça isto uma vez:</p>
+  <div class="dh"><h2>Guardar seus dados</h2><button type="button" class="ghost icon sm" data-fechar="1" aria-label="Fechar"><i data-ic="x"></i></button></div>
+  <p class="pint">Entre com sua conta Google. O painel cria a planilha "Minhas contas - dados" no seu Google Drive e salva tudo lá, igual no celular e no computador.</p>
+  <button type="button" class="gbtn" id="gEntrar"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
+  <p class="pnota">O painel só enxerga a planilha que ele mesmo criar. O resto do seu Drive continua fechado para ele. <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
+  <details class="palt"><summary>Prefiro conectar uma planilha com Apps Script</summary>
   <ol class="passos">
     <li>Crie uma planilha nova no Google Planilhas, com qualquer nome.</li>
     <li>Na planilha, abra <b>Extensões → Apps Script</b>, apague o que estiver lá e cole o código.<br><button type="button" class="sm" id="cpCode"><i data-ic="file"></i>Copiar código</button></li>
@@ -572,7 +579,9 @@ svg .pr{fill:none;stroke:var(--c);stroke-linecap:round;transition:stroke-dashoff
     <label class="w">Senha que você colocou no código<input id="pSenha" type="password" autocomplete="off"></label>
   </div>
   <p class="pmsg" id="pMsg" role="status"></p>
-  <div class="acts"><button type="button" class="primary" id="pCon">Conectar planilha</button><button type="button" class="ghost" id="pLocal">Usar só neste aparelho</button></div>
+  <div class="acts"><button type="button" class="primary" id="pCon">Conectar planilha</button></div>
+  </details>
+  <div class="acts" style="margin-top:14px"><button type="button" class="ghost" id="pLocal">Usar só neste aparelho</button></div>
 </div>
 <script type="text/plain" id="gsCode">// Minhas contas: guarda os dados do painel nesta planilha.
 // 1) Troque a senha abaixo por uma só sua.  2) Implantar > Nova implantação > App da Web
@@ -1520,14 +1529,62 @@ async function api(cfg,body){
   const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,k:cfg.senha})});
   let j;try{j=await r.json()}catch(e){throw new Error('a planilha não respondeu (confira o endereço /exec)')}
   if(!j.ok)throw new Error(j.erro==='senha'?'senha errada':(j.erro||'erro na planilha'));return j}
-function planilhaStore(cfg){
+// ---------- login com Google (planilha no Drive da pessoa) ----------
+const G_CLIENT='35460583381-skjd2d6ak759m9d9o8d3bifbjc75472o.apps.googleusercontent.com';
+const G_SCOPE='https://www.googleapis.com/auth/drive.file openid email';
+const G_REDIR=location.origin+location.pathname.replace(/index\.html$/,'');
+const SHAPI='https://sheets.googleapis.com/v4/spreadsheets/';
+function gToken(){const t=LS.get('mc-gtok',null);return t&&t.exp>Date.now()+60000?t.t:null}
+function gEntrar(){const st=Math.random().toString(36).slice(2)+Date.now().toString(36);LS.set('mc-gst',st);
+  if(modo!=='google'&&docs.length&&!LS.get('mc-g',{}).id)LS.set('mc-g-levar',docs);
+  const g=LS.get('mc-g',{}),p=new URLSearchParams({client_id:G_CLIENT,redirect_uri:G_REDIR,response_type:'token',scope:G_SCOPE,include_granted_scopes:'true',state:st});
+  if(g.email)p.set('login_hint',g.email);else p.set('prompt','select_account');
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+p}
+function gRetorno(){const h=new URLSearchParams(location.hash.slice(1));if(!h.has('access_token')&&!h.has('error'))return;
+  history.replaceState(null,'',location.pathname+location.search);
+  if(h.get('error')){setTimeout(()=>toast(h.get('error')==='access_denied'?'Você não permitiu o acesso. Toque em Entrar com Google para tentar de novo.':'O Google não completou o login. Tente de novo.'),400);return}
+  if(h.get('state')!==LS.get('mc-gst','')){setTimeout(()=>toast('Login não confirmado. Tente de novo.'),400);return}
+  LS.set('mc-gtok',{t:h.get('access_token'),exp:Date.now()+(+h.get('expires_in')||3600)*1000});LS.set('mc-modo','google');LS.set('mc-gok',1)}
+async function gf(url,opt={}){const t=gToken();if(!t){const e=new Error('entre com Google para sincronizar');e.login=true;throw e}
+  const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+t,...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===401){LS.set('mc-gtok',null);const e=new Error('a sessão do Google expirou');e.login=true;throw e}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('erro '+r.status));return j}
+async function gPlanilha(){let g=LS.get('mc-g',{});if(g.id&&g.sid!=null)return g;
+  if(!g.email){try{const u=await gf('https://openidconnect.googleapis.com/v1/userinfo');g.email=u.email||''}catch(e){if(e.login)throw e}}
+  const q=encodeURIComponent("appProperties has { key='mc' and value='1' } and trashed=false");
+  const l=await gf('https://www.googleapis.com/drive/v3/files?q='+q+'&orderBy=createdTime&fields=files(id)');
+  let id=l.files&&l.files[0]&&l.files[0].id,novo=false;
+  if(!id){const f=await gf('https://www.googleapis.com/drive/v3/files',{method:'POST',body:JSON.stringify({name:'Minhas contas - dados',mimeType:'application/vnd.google-apps.spreadsheet',appProperties:{mc:'1'}})});id=f.id;novo=true}
+  const m=await gf(SHAPI+id+'?fields=sheets.properties');let s=m.sheets.find(x=>x.properties.title==='dados');
+  if(!s){s=m.sheets[0];await gf(SHAPI+id+':batchUpdate',{method:'POST',body:JSON.stringify({requests:[{updateSheetProperties:{properties:{sheetId:s.properties.sheetId,title:'dados',gridProperties:{frozenRowCount:1}},fields:'title,gridProperties.frozenRowCount'}}]})});
+    await gf(SHAPI+id+'/values/'+encodeURIComponent('dados!A1:E1')+'?valueInputOption=RAW',{method:'PUT',body:JSON.stringify({values:[['id','tipo','nome','atualizado em','dados']]})})}
+  g={...g,id,sid:s.properties.sheetId,novo};LS.set('mc-g',g);return g}
+const gLinha=d=>[d.id,d.k==='compra'?'compra':(d.cat||''),d.nome||d.desc||'',new Date().toLocaleString('pt-BR'),JSON.stringify(d)];
+async function gEnvia(op){const g=await gPlanilha(),R=r=>encodeURIComponent(r);
+  if(op.a==='list'){const r=await gf(SHAPI+g.id+'/values/'+R('dados!E2:E'));const docs=[];for(const v of r.values||[]){try{const d=JSON.parse(v[0]);if(d&&d.id)docs.push(d)}catch(e){}}return{docs}}
+  const ids=((await gf(SHAPI+g.id+'/values/'+R('dados!A2:A'))).values||[]).map(x=>x[0]);
+  if(op.a==='save'||op.a==='bulk'){const l=op.a==='save'?[op.doc]:op.docs,upd=[],novos=[];
+    for(const d of l){const i=ids.indexOf(d.id);if(i>=0)upd.push({range:'dados!A'+(i+2)+':E'+(i+2),values:[gLinha(d)]});else{novos.push(gLinha(d));ids.push(d.id+'\u0000novo')}}
+    if(upd.length)await gf(SHAPI+g.id+'/values:batchUpdate',{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:upd})});
+    if(novos.length)await gf(SHAPI+g.id+'/values/'+R('dados!A1:E1')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{method:'POST',body:JSON.stringify({values:novos})});return{}}
+  if(op.a==='del'){const i=ids.indexOf(op.id);if(i>=0)await gf(SHAPI+g.id+':batchUpdate',{method:'POST',body:JSON.stringify({requests:[{deleteDimension:{range:{sheetId:g.sid,dimension:'ROWS',startIndex:i+1,endIndex:i+2}}}]})});return{}}
+  return{}}
+function googleStore(){
+  planilhaStore(null,gEnvia,async j=>{const lev=LS.get('mc-g-levar',null);LS.set('mc-g-levar',null);
+    if(lev&&lev.length&&!j.docs.length){await gEnvia({a:'bulk',docs:lev});toast('Pronto! Levei '+lev.length+(lev.length===1?' item':' itens')+' deste aparelho para a sua planilha.');return lev}
+    if(LS.get('mc-gok',0)){LS.set('mc-gok',0);toast(j.docs.length?'Conectado com Google: '+j.docs.length+(j.docs.length===1?' item carregado.':' itens carregados.'):'Conectado com Google. Sua planilha foi criada no Drive.')}
+    return j.docs});
+  modo='google';const g=LS.get('mc-g',{});$('#plTrocar').textContent='Sair da conta Google';
+  if(g.id){const a=$('#plAbrir');a.hidden=false;a.href='https://docs.google.com/spreadsheets/d/'+g.id+'/edit'}
+}
+function planilhaStore(cfg,envia,aoListar){envia=envia||(op=>api(cfg,op));
   modo='planilha';document.body.removeAttribute('data-loading');$('#plActs').hidden=false;
   docs=LS.get('mc-docs-pl',[]);let pend=LS.get('mc-pend',[]),enviando=false,ultimo=0;
-  const st=t=>{$('#store').textContent=t},cache=()=>LS.set('mc-docs-pl',docs);
+  const st=t=>{$('#store').textContent=t},cache=()=>LS.set('mc-docs-pl',docs),okTxt=()=>{const g=LS.get('mc-g',{});return envia===gEnvia?'Salvo na sua planilha Google'+(g.email?' ('+g.email+')':'')+'.':'Salvo na sua planilha Google.'};
   const pendTxt=()=>pend.length+(pend.length===1?' alteração esperando':' alterações esperando')+' conexão para ir à planilha.';
   async function enviar(){if(enviando||!pend.length)return;enviando=true;
-    try{while(pend.length){await api(cfg,pend[0]);pend.shift();LS.set('mc-pend',pend)}st('Salvo na sua planilha Google.')}
-    catch(e){st(pendTxt()+' ('+e.message+')')}finally{enviando=false}}
+    try{while(pend.length){await envia(pend[0]);pend.shift();LS.set('mc-pend',pend)}st(okTxt())}
+    catch(e){st(pendTxt()+' ('+e.message+')');if(e.login)pedirLogin()}finally{enviando=false}}
   const fila=op=>{const id=op.a==='save'?op.doc.id:op.id;if(id)pend=pend.filter(o=>!(o.a==='save'&&o.doc.id===id));pend.push(op);LS.set('mc-pend',pend);enviar()};
   const por=b=>{const i=docs.findIndex(x=>x.id===b.id);i<0?docs.push(b):docs[i]=b};
   store={
@@ -1536,13 +1593,19 @@ function planilhaStore(cfg){
     bulk:async l=>{l=JSON.parse(JSON.stringify(l));l.forEach(por);cache();render();fila({a:'bulk',docs:l})}};
   async function puxar(){
     await enviar();if(pend.length)return;
-    try{const j=await api(cfg,{a:'list'});if(pend.length)return;docs=j.docs.filter(d=>d&&d.id);cache();ultimo=Date.now();render();notificar();dicas();st('Salvo na sua planilha Google.')}
-    catch(e){st('Sem conexão com a planilha: '+e.message+'. Mostrando a última cópia deste aparelho.')}}
+    try{const j=await envia({a:'list'});if(pend.length)return;let l=j.docs.filter(d=>d&&d.id);if(aoListar)l=await aoListar({docs:l});docs=l;cache();ultimo=Date.now();render();notificar();dicas();st(okTxt());pedirLogin(false)}
+    catch(e){st((e.login?'Para sincronizar, '+e.message+'.':'Sem conexão com a planilha: '+e.message+'.')+' Mostrando a última cópia deste aparelho.');if(e.login)pedirLogin()}}
   store.sync=puxar;
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-ultimo>20000)puxar()});
   addEventListener('online',puxar);
   st(docs.length?'Atualizando com a planilha…':'Carregando da planilha…');render();notificar();dicas();puxar();
 }
+function pedirLogin(sim=true){const el=$('#dica');if(!el)return;
+  if(!sim){if(el.dataset.login){el.hidden=true;delete el.dataset.login;dicas()}return}
+  el.dataset.login=1;$('#dicaTxt').textContent='Entre com Google para sincronizar com a sua planilha. O que você marcar fica guardado aqui até lá.';
+  $('#dicaBt').innerHTML='<button class="sm primary" data-glogin="1">Entrar com Google</button>';el.hidden=false}
+document.addEventListener('click',e=>{if(e.target.closest('[data-glogin]'))gEntrar()});
+$('#gEntrar').addEventListener('click',gEntrar);
 function abrirConexao(){fecharTudo();const c=LS.get('mc-sheet',null);$('#pUrl').value=c?c.url:'';$('#pSenha').value=c?c.senha:'';$('#pMsg').textContent='';abrir('#fp','#pUrl')}
 $('#cpCode').addEventListener('click',async()=>{const t=$('#gsCode').textContent.trim();
   try{await navigator.clipboard.writeText(t);toast('Código copiado. Cole no Apps Script.')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Código copiado.')}catch(x){toast('Não consegui copiar.')}a.remove()}});
@@ -1558,10 +1621,11 @@ $('#pCon').addEventListener('click',async()=>{const url=$('#pUrl').value.trim(),
   catch(e){m.textContent='Não consegui conectar: '+e.message+'.'}finally{bt.disabled=false}});
 $('#pLocal').addEventListener('click',()=>{LS.set('mc-modo','local');fecharTudo()});
 $('#plSync').addEventListener('click',()=>{if(store&&store.sync){$('#store').textContent='Atualizando…';store.sync()}});
-$('#plTrocar').addEventListener('click',abrirConexao);
+$('#plTrocar').addEventListener('click',()=>{if(modo==='google'){LS.set('mc-gtok',null);LS.set('mc-g',{});LS.set('mc-modo','');LS.set('mc-docs-pl',[]);LS.set('mc-pend',[]);location.reload();return}abrirConexao()});
 async function iniciar(){
   rota();
-  if(!window.claude||!claude.use){const c=LS.get('mc-sheet',null);
+  if(!window.claude||!claude.use){gRetorno();const c=LS.get('mc-sheet',null);
+    if(LS.get('mc-modo','')==='google'){googleStore();return}
     if(c&&c.url){planilhaStore(c);return}
     local('Salvando só neste aparelho. Conecte uma planilha Google para ter os dados no celular e no computador.');$('#plActs').hidden=false;$('#plSync').hidden=true;$('#plTrocar').textContent='Conectar planilha Google';
     if(LS.get('mc-modo','')!=='local')abrirConexao();return}
@@ -1676,7 +1740,7 @@ async function prepararApp(){
   $('#btnApp').addEventListener('click',acao);$('#btnApp2').addEventListener('click',acao);
 }
 function dicas(){
-  const el=$('#dica');if(temClaude){el.hidden=true;return}
+  const el=$('#dica');if(temClaude){el.hidden=true;return}if(el.dataset.login)return;
   $('#secAgenda').hidden=true;
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inst=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   const ult=LS.get('mc-bk',''),dias30=!ult||dias(hoje(),parseYmd(ult))>30;
