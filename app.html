@@ -667,6 +667,7 @@ label.chk{display:flex;width:auto;height:auto;min-height:40px;padding:0;border:0
     <p>Coloca no calendário do celular um lembrete mensal para cada conta, com aviso antes e no dia do vencimento. Funciona mesmo com o Tudo Quitado fechado. Cadastrou contas novas? Gere de novo.</p>
     <button type="button" class="sm" data-ics="1">Adicionar lembretes ao calendário</button></div>
   <div class="sec" id="secCasal"><h3>Dividir contas entre duas pessoas</h3>
+    <p id="dvPlus" hidden style="font-weight:600">Recurso do Plus. Assine em "Seu plano", logo acima, para dividir as contas do casal.</p>
     <label class="chk w"><input type="checkbox" id="dvOn"> Dividir as contas da casa</label>
     <p>Diga quem paga cada conta e em que percentual. O painel mostra a parte de cada um e quanto um deve ao outro no mês. Dividiu o painel com a outra pessoa? Ela vê a mesma divisão.</p>
     <div id="dvCfg" hidden>
@@ -696,7 +697,7 @@ label.chk{display:flex;width:auto;height:auto;min-height:40px;padding:0;border:0
     <ul class="flist" id="dvLista" style="margin-top:8px"></ul></div>
   <div class="sec" id="secPlano" hidden><h3>Seu plano</h3><p id="plTxt"></p>
     <div class="acts" id="plAss" hidden style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="sm primary" data-assinar="anual">Assinar por R$ 79,90 por ano</button><button type="button" class="sm" data-assinar="mensal">R$ 9,90 por mês</button></div>
-    <p class="mute" id="plInc" hidden style="margin-top:8px">O Plus inclui a divisão de contas do casal, o painel dividido e os avisos no celular. Cancele quando quiser.</p></div>
+    <p class="mute" id="plInc" hidden style="margin-top:8px">O Plus inclui a divisão de contas do casal e o painel dividido com outra pessoa. Cancele quando quiser.</p></div>
   <div class="sec" id="secAdmin" hidden><h3>Admin</h3><p>Veja quem usa o Tudo Quitado, quem está no teste e quem paga, e dê acesso grátis para quem você quiser.</p><a class="sm btnlink" href="admin.html">Abrir admin</a></div>
   <div class="sec" id="secAbrirDiv" hidden><h3>Painel dividido com você</h3><p id="adTxt">Se alguém dividiu um painel do Tudo Quitado com você, abra aqui. Seu próprio painel continua guardado.</p><div class="acts"><button type="button" class="sm" id="adAbrir">Abrir painel dividido</button><button type="button" class="sm ghost" id="adMeu" hidden>Voltar para o meu painel</button></div></div>
 </div>
@@ -828,7 +829,8 @@ const contas=()=>docs.filter(d=>d.k!=='compra'&&d.k!=='meta'&&d.k!=='cfg');
 const metas=()=>docs.filter(d=>d.k==='meta');
 const API='https://tudoquitado-api.joseigorfartura.workers.dev';
 const cfgCasal=()=>docs.find(d=>d.id==='cfg-casal')||null;
-const casal=()=>{const c=cfgCasal();return c&&c.on&&c.nomes&&c.nomes[0]&&c.nomes[1]?c:null};
+const plusOff=()=>{const me=LS.get('mc-me',{});return modo==='google'&&!!me.email&&me.ativo===false};
+const casal=()=>{if(plusOff())return null;const c=cfgCasal();return c&&c.on&&c.nomes&&c.nomes[0]&&c.nomes[1]?c:null};
 const pctA=b=>typeof b.div==='number'?b.div:50;
 const euIdx=()=>LS.get('mc-eu',0)===1?1:0;
 const quemPaga=b=>{const p=pctA(b);return p>=100?0:p<=0?1:euIdx()};
@@ -1051,7 +1053,7 @@ function aplicaDiv(b,pre){if(!casal()||$('#'+pre+'DivBox').hidden)return;const p
 ['f','n'].forEach(pre=>{$('#'+pre+'DivQ').addEventListener('change',()=>divPrev(pre));$('#'+pre+'DivP').addEventListener('input',()=>divPrev(pre))});
 ['fVal','nVal','pPct'].forEach(i=>$('#'+i).addEventListener('input',()=>{if(!$('#'+(i==='nVal'?'n':'f')+'DivBox').hidden)divPrev(i==='nVal'?'n':'f')}));
 function renderDiv(){const c=casal();document.body.classList.toggle('com-div',!!c);$('#tDiv').hidden=!c;
-  const cf=cfgCasal();$('#dvOn').checked=!!(cf&&cf.on);$('#dvCfg').hidden=!(cf&&cf.on);
+  const po=plusOff();$('#dvPlus').hidden=!po;$('#dvOn').disabled=po;const cf=cfgCasal();$('#dvOn').checked=!!(cf&&cf.on)&&!po;$('#dvCfg').hidden=!(cf&&cf.on);
   if(cf&&document.activeElement!==$('#dvN0'))$('#dvN0').value=cf.nomes?.[0]||'';if(cf&&document.activeElement!==$('#dvN1'))$('#dvN1').value=cf.nomes?.[1]||'';
   $$('#dvEu button').forEach(b=>{const i=+b.dataset.eu;b.textContent=(cf&&cf.nomes&&cf.nomes[i])||'Pessoa '+(i+1);b.setAttribute('aria-pressed',euIdx()===i)});
   if(!c)return;const ym=vym(),it=contas().filter(b=>b.tipo==='pagar').map(b=>({b,s:status(b,view.y,view.m)})).filter(x=>x.s&&!x.s.antigo).sort((a,z)=>a.s.d-z.s.d);
@@ -1087,10 +1089,10 @@ function ajustesEstado(){const g=LS.get('mc-g',{}),gm=modo==='google';
   const me=LS.get('mc-me',{});$('#secAdmin').hidden=!(gm&&me.admin);if(gm)meCheck();
   const temPl=gm&&!API.startsWith('__')&&!!me.email;$('#secPlano').hidden=!temPl;
   if(temPl){const dt=ms=>new Date(ms).toLocaleDateString('pt-BR',{day:'numeric',month:'long'}),dias=ms=>Math.max(0,Math.ceil((ms-Date.now())/864e5));
-    $('#plTxt').textContent=me.plano==='admin'?'Você é o administrador: tudo liberado.':me.plano==='cortesia'?'Você tem acesso Plus de cortesia. Tudo liberado.':me.plano==='pago'?'Plus ativo até '+dt(me.ate)+'. A renovação é automática.':me.plano==='teste'?'Teste grátis do Plus: falta'+(dias(me.ate)===1?' 1 dia':'m '+dias(me.ate)+' dias')+' (até '+dt(me.ate)+').':'Seu acesso Plus terminou. Suas contas continuam aqui; assine para voltar a dividir e receber avisos.';
+    $('#plTxt').textContent=me.plano==='admin'?'Você é o administrador: tudo liberado.':me.plano==='cortesia'?'Você tem acesso Plus de cortesia. Tudo liberado.':me.plano==='pago'?'Plus ativo até '+dt(me.ate)+'. A renovação é automática.':me.plano==='teste'?'Teste grátis do Plus: falta'+(dias(me.ate)===1?' 1 dia':'m '+dias(me.ate)+' dias')+' (até '+dt(me.ate)+').':'Seu acesso Plus terminou. Suas contas continuam aqui; assine o Plus para voltar a dividir as contas do casal.';
     const ass=!['admin','cortesia','pago'].includes(me.plano);$('#plAss').hidden=!ass;$('#plInc').hidden=!ass}
   $('#boxGoogle').hidden=gm||!!(window.claude&&window.claude.use);
-  $('#secDividir').hidden=!gm||!!g.dividido;$('#secAbrirDiv').hidden=!gm;$('#adMeu').hidden=!g.dividido;
+  $('#secDividir').hidden=!gm||!!g.dividido||plusOff();$('#secAbrirDiv').hidden=!gm;$('#adMeu').hidden=!g.dividido;
   $('#adTxt').textContent=g.dividido?'Você está vendo um painel que dividiram com você. O seu próprio painel continua guardado.':'Se alguém dividiu um painel do Tudo Quitado com você, abra aqui. Seu próprio painel continua guardado.'}
 /* lembretes no calendário (.ics) */
 function icsLembretes(){
