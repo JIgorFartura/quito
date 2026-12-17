@@ -119,11 +119,17 @@ body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left)
 </style>
 <div class="app">
 <nav class="rail" aria-label="Navegação">
-  <a class="logo" href="#geral" aria-label="Quitô"><svg viewBox="0 0 48 48" aria-hidden="true" class="mark"><rect x="15" y="3" width="30" height="30" rx="8" style="fill:var(--mark-3)"/><rect x="9.5" y="8.5" width="30" height="30" rx="8" style="fill:var(--mark-2)"/><rect x="4" y="14" width="30" height="30" rx="8" fill="#2d5bff"/><path d="M11.5 29.5l5.2 5.2L27 24" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a class="logo" href="#geral" aria-label="Quitô"><svg aria-hidden="true" class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#e8eeff"/><g transform="translate(25.599999999999994 25.599999999999994) scale(0.9)"><g><circle cx="262" cy="196" r="124" fill="#fff" stroke="#0f1b33" stroke-width="14"/><circle cx="262" cy="196" r="92" fill="none" stroke="#6a4ce2" stroke-width="34" stroke-dasharray="130.5 578.1" stroke-dashoffset="-0.0" transform="rotate(-90 262 196)"/><circle cx="262" cy="196" r="92" fill="none" stroke="#e24d8b" stroke-width="34" stroke-dasharray="130.5 578.1" stroke-dashoffset="-144.5" transform="rotate(-90 262 196)"/><circle cx="262" cy="196" r="92" fill="none" stroke="#f47230" stroke-width="34" stroke-dasharray="130.5 578.1" stroke-dashoffset="-289.0" transform="rotate(-90 262 196)"/><circle cx="262" cy="196" r="92" fill="none" stroke="#00b894" stroke-width="34" stroke-dasharray="130.5 578.1" stroke-dashoffset="-433.5" transform="rotate(-90 262 196)"/>
+<circle cx="262" cy="196" r="68" fill="#fff" stroke="#0f1b33" stroke-width="10"/>
+<path d="M230 198 l22 22 l44 -48" fill="none" stroke="#2d5bff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g><rect x="64" y="238" width="336" height="216" rx="44" fill="#2d5bff" stroke="#0f1b33" stroke-width="14"/>
+<path d="M98 278 H366" stroke="#8aa4ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 18"/>
+<rect x="292" y="304" width="150" height="92" rx="34" fill="#8aa4ff" stroke="#0f1b33" stroke-width="14"/>
+<circle cx="340" cy="350" r="15" fill="#fff" stroke="#0f1b33" stroke-width="9"/></g></g></svg></a>
   <a class="nv" href="#geral" data-v="geral"><i data-ic="grid"></i><span class="tip">Visão geral</span></a>
   <a class="nv" href="#contas" data-v="contas"><i data-ic="list"></i><span class="tip">Contas</span><span class="badge" id="nContas"></span></a>
   <a class="nv" href="#avisos" data-v="avisos"><i data-ic="bellnav"></i><span class="tip">Avisos</span><span class="badge" id="nAvisos"></span></a>
   <a class="nv" href="#entradas" data-v="entradas" id="nvEnt" hidden><i data-ic="ent"></i><span class="tip">Entradas</span></a>
+  <a class="nv" href="#objetivos" data-v="objetivos"><i data-ic="alvo"></i><span class="tip">Objetivos</span></a>
   <a class="nv" href="#cartao" data-v="cartao"><i data-ic="card"></i><span class="tip">Cartão de crédito</span><span hidden id="nCartao"></span></a>
   <span class="sp"></span>
   <button id="tema" type="button" aria-label="Alternar tema"><i data-ic="moon"></i><span class="tip">Tema</span></button>
@@ -356,6 +362,31 @@ details summary{cursor:pointer;color:var(--ink-2);font-size:var(--t-13);margin-t
   <div id="avLista"></div>
   <p class="avnota" id="avNota">Os avisos do aparelho aparecem quando o Quitô está aberto ou foi aberto há pouco. Com o app fechado por muito tempo, o celular não é avisado.</p>
 </section>
+<style>
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.obj{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--e1);padding:20px;display:flex;flex-direction:column;gap:16px}
+.otop{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:center}
+.oring{position:relative;width:84px;height:84px}.oring .rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.oring .rc b{font-size:var(--t-16);font-weight:600}
+.obj h3{font-size:var(--t-16);font-weight:600;margin:0 0 4px;overflow-wrap:anywhere}
+.obj .val{margin:0;font-size:var(--t-14);color:var(--ink-2)}.obj .val b{color:var(--ink);font-weight:600}
+.obj small{display:block;color:var(--mute);font-size:var(--t-12);margin-top:4px}
+.oplano{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:var(--t-14);line-height:1.45}
+.oplano b{font-weight:600}.oplano.ok{color:var(--pos)}.oplano.late{color:var(--neg)}
+.oacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.obj details{width:100%;font-size:var(--t-13)}.obj summary{cursor:pointer;color:var(--ink-2);padding:4px 0}
+.odep{list-style:none;margin:6px 0 0;padding:0}.odep li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.odep li span{color:var(--mute)}.odep .neg{color:var(--neg)}
+.oprev{margin:14px 0 0;font-size:var(--t-14);color:var(--ink-2);min-height:1.4em}
+</style>
+<section class="view" id="v-objetivos" hidden>
+  <div class="kpis">
+    <div class="kpi main"><span class="lab">Guardado nos objetivos</span><b class="num" id="oTot">R$ 0,00</b><small id="oSub"></small></div>
+    <div class="kpi"><span class="lab">Falta juntar</span><b class="num" id="oFalta">—</b></div>
+    <div class="kpi"><span class="lab">Guardar por mês</span><b class="num" id="oMes">—</b><small>somando os prazos</small></div>
+    <div class="kpi"><span class="lab">Concluídos</span><b class="num" id="oOk">—</b></div>
+  </div>
+  <div class="block"><div class="bh"><h2>Seus objetivos</h2><button class="sm" type="button" data-onovo="1"><i data-ic="plus"></i>Objetivo</button></div><div class="ogrid" id="oLista"></div></div>
+</section>
 <section class="view" id="v-entradas" hidden>
   <div class="kpis">
     <div class="kpi main"><span class="lab">Sobra em <span class="mesNome"></span></span><b class="num" id="eSobra">—</b><small id="eSobraSub"></small></div>
@@ -480,6 +511,7 @@ svg .pr{fill:none;stroke:var(--c);stroke-linecap:round;transition:stroke-dashoff
 
 label.chk{display:flex;width:auto;height:auto;min-height:40px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);place-items:normal;transform:none;text-align:left}label.chk:hover{border:0}label.chk:active{transform:none}label.chk input{flex:none}
 @media(max-width:600px){.fbtn{flex-wrap:wrap;justify-content:flex-end}.fbtn #irFin{flex-basis:100%;justify-content:flex-start;order:-1}.fbtn .sp{display:none}}
+@media(max-width:900px){.rail #tema{display:none}.ogrid{grid-template-columns:1fr}}
 </style>
 <div id="scrim" hidden></div>
 <aside id="drawer" hidden aria-label="Painel">
@@ -556,6 +588,27 @@ label.chk{display:flex;width:auto;height:auto;min-height:40px;padding:0;border:0
   <div class="fbtn"><span class="sp"></span><button type="button" data-fechar="1">Cancelar</button><button type="submit" class="primary">Salvar compra</button></div>
 </form>
 
+<form class="fm" id="fo" hidden>
+  <div class="dh"><h2 id="oTit">Novo objetivo</h2><button type="button" class="ghost icon sm" data-fechar="1" aria-label="Fechar"><i data-ic="x"></i></button></div>
+  <div class="fields">
+    <label class="w">Nome do objetivo<input id="oNome" required maxlength="60" placeholder="Ex.: Viagem para Salvador"></label>
+    <label>Quanto quer juntar (R$)<input id="oAlvo" inputmode="decimal" required placeholder="0,00"></label>
+    <label>Até quando (opcional)<input id="oPrazo" type="month"></label>
+    <label class="w" id="wJa">Já tenho guardado (R$)<input id="oJa" inputmode="decimal" placeholder="0,00"></label>
+  </div>
+  <p class="oprev" id="oPrev"></p>
+  <div class="fbtn"><span class="sp"></span><button type="button" data-fechar="1">Cancelar</button><button type="submit" class="primary">Salvar</button></div>
+</form>
+<form class="fm" id="fg" hidden>
+  <div class="dh"><h2 id="gTit">Guardar</h2><button type="button" class="ghost icon sm" data-fechar="1" aria-label="Fechar"><i data-ic="x"></i></button></div>
+  <div class="fields">
+    <label>Valor (R$)<input id="gVal" inputmode="decimal" required placeholder="0,00"></label>
+    <label>Data<input id="gData" type="date" required></label>
+    <label class="chk w"><input type="checkbox" id="gTira"> Foi uma retirada (tirei dinheiro do objetivo)</label>
+  </div>
+  <p class="oprev" id="gPrev"></p>
+  <div class="fbtn"><span class="sp"></span><button type="button" data-fechar="1">Cancelar</button><button type="submit" class="primary" id="gOk">Guardar</button></div>
+</form>
 <div class="fm" id="fs" hidden>
   <div class="dh"><h2>Simular antecipação</h2><button type="button" class="ghost icon sm" data-fechar="1" aria-label="Fechar"><i data-ic="x"></i></button></div>
   <p class="prev" style="margin:0 0 16px">Antecipar as últimas parcelas é o que mais reduz juros. Pelo Código de Defesa do Consumidor, quem antecipa tem direito a desconto proporcional dos juros.</p>
@@ -674,7 +727,7 @@ function doPost(e) {
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
-const ICN={bellnav:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',ent:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',check:'<path d="M20 6 9 17l-5-5"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',sliders:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',plus:'<path d="M5 12h14M12 5v14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',clip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',edit:'<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',calc:'<path d="M3 3v18h18M7 14l4-4 4 4 5-5"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'};
+const ICN={alvo:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',bellnav:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',ent:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',check:'<path d="M20 6 9 17l-5-5"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',sliders:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',plus:'<path d="M5 12h14M12 5v14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',clip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',edit:'<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',calc:'<path d="M3 3v18h18M7 14l4-4 4 4 5-5"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'};
 const ic=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(ICN[n]||'')+'</svg>';
 function hidratar(root){(root||document).querySelectorAll('i[data-ic]').forEach(i=>{i.outerHTML=ic(i.dataset.ic)})}
 hidratar();
@@ -715,7 +768,8 @@ let docs=[],store=null,editId=null,formCat='fixa',compraId=null,filtro='todas',a
 let sched=null,planilha=null,xlsxLib=null,pdfLib=null,compAlvo=null;const openCron=new Set();
 let view=(()=>{const t=hoje();return{y:t.getFullYear(),m:t.getMonth()}})();
 const vym=()=>ymOf(view.y,view.m);
-const contas=()=>docs.filter(d=>d.k!=='compra');
+const contas=()=>docs.filter(d=>d.k!=='compra'&&d.k!=='meta');
+const metas=()=>docs.filter(d=>d.k==='meta');
 const cartoes=()=>contas().filter(d=>d.cat==='cartao');
 const fixas=()=>contas().filter(d=>d.cat!=='cartao');
 const fins=()=>contas().filter(d=>d.cat==='fin');
@@ -898,7 +952,7 @@ const BADGES=[
   ['Na agenda','Conta enviada ao Google Agenda',()=>contas().some(b=>b.agenda)]
 ];
 
-const VIEWS={geral:'Visão geral',contas:'Contas',avisos:'Avisos',entradas:'Entradas',cartao:'Cartão de crédito'};
+const VIEWS={geral:'Visão geral',contas:'Contas',avisos:'Avisos',entradas:'Entradas',objetivos:'Objetivos',cartao:'Cartão de crédito'};
 function renderAvisos(){
   const p=pendencias(),urg=p.filter(x=>x.cls==='atraso'||x.cls==='hoje').length;
   $('#nAvisos').textContent=p.length||'';$('#nContas').textContent='';
@@ -906,6 +960,7 @@ function renderAvisos(){
   const ym0=curYm(),extra=[];
   for(const b of fins()){const f=finInfo(b);if(f.ultimo&&f.falta>0&&mDiff(ym0,f.ultimo)<=1&&mDiff(ym0,f.ultimo)>=0)extra.push({tit:'Financiamento '+b.nome,txt:'Faltam '+(mDiff(ym0,f.ultimo)+1)+(mDiff(ym0,f.ultimo)?' parcelas':' parcela')+', termina em '+mesCurto(f.ultimo),v:f.falta})}
   for(const b of cartoes()){if(!b.fech)continue;const t=hoje();let d=new Date(t.getFullYear(),t.getMonth(),b.fech);if(d<t&&dias(d,t)!==0)d=new Date(t.getFullYear(),t.getMonth()+1,b.fech);const n=dias(d,t);if(n>=0&&n<=3)extra.push({tit:'Fatura '+b.nome+' fecha '+(n===0?'hoje':n===1?'amanhã':'em '+n+' dias'),txt:'Compras depois disso vão para a próxima fatura',v:null})}
+  for(const o of metas()){const pl=plano(o);if(!pl.ok&&o.prazo&&!pl.late&&pl.meses<=1)extra.push({tit:'Objetivo '+o.nome,txt:'Prazo em '+mesCurto(o.prazo)+', faltam '+brl(pl.falta),v:null})}
   $('#avRes').textContent=p.length?(urg?urg+(urg===1?' conta pede atenção hoje':' contas pedem atenção hoje'):p.length+(p.length===1?' aviso nos próximos dias':' avisos nos próximos dias')):'Tudo em dia';
   $('#avSub').textContent='Avisando com '+aviso+(aviso===1?' dia':' dias')+' de antecedência';
   const item=x=>{const val=x.v!=null?`<span class="num">${brl(x.v)}</span>`:'';
@@ -916,6 +971,43 @@ function renderAvisos(){
   $('#avLista').innerHTML=h||`<div class="avgrp"><div class="card"><p class="empty" style="padding:22px 4px">Nada vencendo nos próximos ${aviso} ${aviso===1?'dia':'dias'}. Quando algo se aproximar, aparece aqui.</p></div></div>`;
   const nb=$('#avNotif');if(!('Notification' in window)){nb.hidden=true}else if(Notification.permission==='granted'){nb.disabled=true;nb.textContent='Avisos ativados neste aparelho'}else if(Notification.permission==='denied'){nb.disabled=true;nb.textContent='Avisos bloqueados no navegador'}
 }
+let objId=null;
+const guardado=o=>Math.round((o.dep||[]).reduce((a,d)=>a+Number(d.v||0),0)*100)/100;
+function plano(o,extra){
+  const g=guardado(o)+(extra||0),falta=Math.max(0,o.alvo-g),q=o.alvo>0?Math.min(1,g/o.alvo):0;
+  if(o.alvo>0&&falta<0.005)return{q,g,falta:0,ok:true};
+  if(!o.prazo)return{q,g,falta};
+  const cur=curYm(),meses=mDiff(cur,o.prazo)+1;
+  if(meses<1)return{q,g,falta,late:true};
+  const[py,pm]=o.prazo.split('-').map(Number),fim=new Date(py,pm,0),dd=dias(fim,hoje())+1,sem=Math.max(1,Math.ceil(dd/7));
+  return{q,g,falta,meses,sem,porMes:falta/meses,porSem:falta/sem,dias:dd};
+}
+function textoPlano(o,p){
+  if(p.ok)return{cls:'ok',h:'<b>Objetivo alcançado.</b> Você juntou '+brl(p.g)+'.'};
+  if(!o.prazo)return{cls:'',h:'Sem prazo. Coloque um em Editar para ver quanto guardar por mês e por semana.'};
+  if(p.late)return{cls:'late',h:'O prazo de '+mesCurto(o.prazo)+' passou. Faltam <b>'+brl(p.falta)+'</b>.'};
+  return{cls:'',h:'Para chegar até '+mesCurto(o.prazo)+': guarde <b>'+brl(p.porMes)+' por mês</b> ou <b>'+brl(p.porSem)+' por semana</b>.<small>'+p.meses+(p.meses===1?' mês':' meses')+' e '+p.sem+(p.sem===1?' semana':' semanas')+' até o prazo</small>'};
+}
+function renderObjetivos(){
+  if(aba!=='objetivos')return;
+  const os=metas().sort((a,b)=>(plano(a).ok-plano(b).ok)||String(a.prazo||'9999').localeCompare(String(b.prazo||'9999')));
+  const ps=os.map(o=>plano(o)),tot=ps.reduce((a,p)=>a+p.g,0),falta=ps.reduce((a,p)=>a+p.falta,0),porMes=ps.reduce((a,p)=>a+(p.porMes||0),0),ok=ps.filter(p=>p.ok).length;
+  $('#oTot').textContent=brl(tot);$('#oSub').textContent=os.length?os.length+(os.length===1?' objetivo':' objetivos'):'Comece pelo seu primeiro objetivo';
+  $('#oFalta').textContent=os.length?brl(falta):'—';$('#oMes').textContent=porMes>0?brl(porMes):'—';$('#oOk').textContent=os.length?ok+' de '+os.length:'—';
+  if(!os.length){$('#oLista').innerHTML=`<div class="obj" style="grid-column:1/-1;align-items:center;text-align:center;padding:36px 20px"><p style="margin:0;max-width:44ch;color:var(--ink-2)">Viagem, reserva de emergência, um carro novo. Cadastre o objetivo, o valor e o prazo, e o Quitô mostra quanto guardar por mês e por semana.</p><button class="primary sm" type="button" data-onovo="1">${ic('plus')}Novo objetivo</button></div>`;return}
+  $('#oLista').innerHTML=os.map((o,i)=>{const p=ps[i],t=textoPlano(o,p),id=esc(o.id),cor=p.ok?'var(--pos)':p.late?'var(--neg)':'var(--brand)',deps=(o.dep||[]).slice().sort((a,b)=>String(b.em).localeCompare(String(a.em)));
+    return`<article class="obj"><div class="otop"><div class="oring">${anelSvg(p.q,cor,84,9)}<div class="rc"><b class="num">${Math.floor(p.q*100)}%</b></div></div>
+    <div><h3>${esc(o.nome)}</h3><p class="val num"><b>${brl(p.g)}</b> de ${brl(o.alvo)}</p><small>${o.prazo?'Prazo: '+mesCurto(o.prazo):'Sem prazo'}${!p.ok?' · faltam '+brl(p.falta):''}</small></div></div>
+    <div class="oplano ${t.cls}">${t.h}</div>
+    <div class="oacts">${p.ok?'':`<button class="primary sm" type="button" data-oguardar="${id}">${ic('plus')}Guardei</button>`}<button class="sm" type="button" data-oed="${id}">${ic('edit')}Editar</button><button class="ghost sm" type="button" data-odel="${id}">${ic('trash')}Excluir</button>
+    ${deps.length?`<details data-det="o${id}"${openDet.has('o'+o.id)?' open':''}><summary>Histórico (${deps.length})</summary><ul class="odep">${deps.map(d=>`<li><span>${parseYmd(d.em).toLocaleDateString('pt-BR')}</span><b class="num${d.v<0?' neg':''}">${d.v<0?'− ':'+ '}${brl(Math.abs(d.v))}</b><button class="ghost icon sm" type="button" data-odep="${id}|${esc(d.id)}" aria-label="Apagar este lançamento">${ic('x')}</button></li>`).join('')}</ul></details>`:''}</div></article>`}).join('');
+}
+function prevObj(){const a=valor($('#oAlvo').value),ja=objId?0:(valor($('#oJa').value)||0),o={alvo:a,prazo:$('#oPrazo').value||null,dep:objId?(docs.find(x=>x.id===objId)||{}).dep||[]:[{v:ja}]};
+  if(!(a>0)){$('#oPrev').textContent='';return}const p=plano(o);$('#oPrev').innerHTML=textoPlano(o,p).h.replace(/<small>.*<\/small>/,'')}
+function abrirObj(o){fecharTudo();objId=o?o.id:null;$('#oTit').textContent=o?'Editar objetivo':'Novo objetivo';$('#oNome').value=o?o.nome:'';$('#oAlvo').value=o?num(o.alvo):'';$('#oPrazo').value=o&&o.prazo||'';$('#oJa').value='';$('#wJa').hidden=!!o;prevObj();abrir('#fo','#oNome')}
+function abrirGuardar(o){fecharTudo();objId=o.id;$('#gTit').textContent='Guardar em '+o.nome;$('#gVal').value='';$('#gData').value=ymdOf(hoje());$('#gTira').checked=false;$('#gOk').textContent='Guardar';$('#gPrev').textContent='';abrir('#fg','#gVal')}
+function prevGuardar(){const o=docs.find(x=>x.id===objId);if(!o)return;let v=valor($('#gVal').value);const tira=$('#gTira').checked;$('#gOk').textContent=tira?'Retirar':'Guardar';
+  if(!(v>0)){$('#gPrev').textContent='';return}if(tira)v=-v;const p=plano(o,v);$('#gPrev').innerHTML=p.ok?'Com isso você <b>completa o objetivo</b>.':'Vai para <b>'+Math.floor(p.q*100)+'%</b>. '+(p.porMes?'Depois disso: '+brl(p.porMes)+' por mês até '+mesCurto(o.prazo)+'.':'Faltarão '+brl(p.falta)+'.')}
 function entOn(){const v=LS.get('mc-ent',null);return v===null?docs.some(b=>b.tipo==='receber'):!!v}
 function renderEntradas(){
   const on=entOn();$('#nvEnt').hidden=!on;$('#ftEnt').hidden=!on&&ftab!=='entrada';$('#entOn').checked=on;
@@ -935,9 +1027,9 @@ function render(){
   $$('.mesNome').forEach(e=>e.textContent=MESES[view.m]);
   const al=pendencias().length;$('#nContas').textContent=al||'';
   $('#pgTit').textContent=VIEWS[aba];
-  $('#pgSub').textContent=aba==='geral'?new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):aba==='contas'?'Fixas, financiamentos, pensão, cartões e entradas':aba==='entradas'?'Salário, comissões e o que mais entrar':aba==='avisos'?'O que vence, o que atrasou e quem te deve':'Faturas e compras parceladas';
-  $('#novo').innerHTML=ic('plus')+(aba==='cartao'?'Nova compra':aba==='entradas'?'Nova entrada':'Nova conta');
-  renderFixas();renderSim();renderCartao();renderAlertas();renderJogo();renderGeral();renderEntradas();renderAvisos();
+  $('#pgSub').textContent=aba==='geral'?new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):aba==='contas'?'Fixas, financiamentos, pensão, cartões e entradas':aba==='entradas'?'Salário, comissões e o que mais entrar':aba==='avisos'?'O que vence, o que atrasou e quem te deve':aba==='objetivos'?'Junte para o que importa':'Faturas e compras parceladas';
+  $('#novo').innerHTML=ic('plus')+(aba==='cartao'?'Nova compra':aba==='entradas'?'Nova entrada':aba==='objetivos'?'Novo objetivo':'Nova conta');
+  renderFixas();renderSim();renderCartao();renderAlertas();renderJogo();renderGeral();renderEntradas();renderAvisos();renderObjetivos();
 }
 
 const GRUPOS=[['fixa','conta','contas'],['fin','financiamento','financiamentos'],['pensao','pensão','pensões'],['cartao','fatura','faturas'],['entrada','entrada','entradas']];
@@ -1129,7 +1221,7 @@ function premiar(antes,btn,extra){
 // formulários
 const CHIPS=[['Aluguel','Moradia'],['Condomínio','Moradia'],['Luz','Contas da casa'],['Água','Contas da casa'],['Internet','Contas da casa'],['Celular','Contas da casa'],['Plano de saúde','Saúde'],['Escola','Educação e lazer'],['Combustível','Transporte'],['Comissões','Outros']];
 const CHIPC=['Nubank','Itaú','Bradesco','Santander','Inter','C6','Caixa'];
-function fecharTudo(){['#fm','#ff','#fc','#fs','#fa','#fl','#fp'].forEach(s=>$(s).hidden=true);$('#drawer').hidden=true;$('#scrim').hidden=true;editId=null;compraId=null;sched=null;planilha=null}
+function fecharTudo(){['#fm','#ff','#fc','#fs','#fa','#fl','#fp','#fo','#fg'].forEach(s=>$(s).hidden=true);$('#drawer').hidden=true;$('#scrim').hidden=true;editId=null;compraId=null;sched=null;planilha=null;objId=null}
 function abrir(f,foco){fecharMenu();$('#drawer').hidden=false;$('#scrim').hidden=false;$(f).hidden=false;$('#drawer').scrollTop=0;setTimeout(()=>{try{$(foco).focus({preventScroll:true})}catch(e){}},80)}
 const temClaude=!!(window.claude&&window.claude.use);
 function abrirMenu(btn){
@@ -1546,7 +1638,22 @@ document.addEventListener('click',e=>{
   else if(ds.go){const r=document.getElementById('b-'+ds.go);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.add('hl');setTimeout(()=>r.classList.remove('hl'),1600)}}
   else if(ds.f){filtro=ds.f;$$('.tabs [data-f]').forEach(b=>b.setAttribute('aria-pressed',b===t));render()}
 });
-$('#novo').addEventListener('click',()=>aba==='cartao'?abrirCompra(null):abrirForm(null,aba==='entradas'?'entrada':'fixa'));
+$('#novo').addEventListener('click',()=>aba==='cartao'?abrirCompra(null):aba==='objetivos'?abrirObj(null):abrirForm(null,aba==='entradas'?'entrada':'fixa'));
+['#oAlvo','#oPrazo','#oJa'].forEach(s=>$(s).addEventListener('input',prevObj));['#gVal','#gTira'].forEach(s=>$(s).addEventListener('input',prevGuardar));$('#gTira').addEventListener('change',prevGuardar);
+$('#fo').addEventListener('submit',async e=>{e.preventDefault();if(!store)return;const nome=$('#oNome').value.trim(),alvo=valor($('#oAlvo').value),ja=valor($('#oJa').value);
+  if(!nome||!(alvo>0)){toast('Preencha o nome e o valor do objetivo.');return}
+  const old=objId?docs.find(x=>x.id===objId):null,o={...(old||{id:novoId(),k:'meta',dep:[],criado:ymdOf(hoje())}),nome,alvo,prazo:$('#oPrazo').value||null};
+  if(!old&&ja>0)o.dep=[{id:novoId(),v:ja,em:ymdOf(hoje())}];
+  fecharTudo();await store.save(o);toast(old?'Objetivo atualizado.':'Objetivo criado.');if(aba!=='objetivos')location.hash='#objetivos'});
+$('#fg').addEventListener('submit',async e=>{e.preventDefault();const o=docs.find(x=>x.id===objId);if(!o||!store)return;let v=valor($('#gVal').value);if(!(v>0)){toast('Digite quanto você guardou.');return}
+  if($('#gTira').checked)v=-v;const antes=plano(o).ok,no={...o,dep:[...(o.dep||[]),{id:novoId(),v,em:$('#gData').value||ymdOf(hoje())}]},p=plano(no);
+  fecharTudo();await store.save(no);toast(p.ok&&!antes?'Objetivo '+o.nome+' completo!':v<0?'Retirada registrada.':'Guardado. '+o.nome+' está em '+Math.floor(p.q*100)+'%.')});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-onovo],[data-oguardar],[data-oed],[data-odel],[data-odep]');if(!t)return;const ds=t.dataset;
+  if(ds.onovo)abrirObj(null);
+  else if(ds.oguardar){const o=docs.find(x=>x.id===ds.oguardar);if(o)abrirGuardar(o)}
+  else if(ds.oed){const o=docs.find(x=>x.id===ds.oed);if(o)abrirObj(o)}
+  else if(ds.odel)confirmar(t,async()=>{await store.del(ds.odel);toast('Objetivo excluído.')},'Confirmar exclusão');
+  else if(ds.odep){const[oid,did]=ds.odep.split('|'),o=docs.find(x=>x.id===oid);if(o)confirmar(t,async()=>{await store.save({...o,dep:(o.dep||[]).filter(d=>d.id!==did)})},'Apagar?')}});
 $('#avNotif').addEventListener('click',async()=>{try{const r=await Notification.requestPermission();if(r==='granted'){toast('Pronto. Este aparelho vai avisar das contas.');notificar()}}catch(e){}render()});
 $('#avAjustes').addEventListener('click',()=>$('#btnAjustes').click());
 $('#entOn').addEventListener('change',e=>{LS.set('mc-ent',e.target.checked);if(!e.target.checked&&aba==='entradas')location.hash='#geral';else render()});
@@ -1623,7 +1730,7 @@ async function gPlanilha(){let g=LS.get('mc-g',{});if(g.id&&g.sid!=null)return g
   if(!s){s=m.sheets[0];await gf(SHAPI+id+':batchUpdate',{method:'POST',body:JSON.stringify({requests:[{updateSheetProperties:{properties:{sheetId:s.properties.sheetId,title:'dados',gridProperties:{frozenRowCount:1}},fields:'title,gridProperties.frozenRowCount'}}]})});
     await gf(SHAPI+id+'/values/'+encodeURIComponent('dados!A1:E1')+'?valueInputOption=RAW',{method:'PUT',body:JSON.stringify({values:[['id','tipo','nome','atualizado em','dados']]})})}
   g={...g,id,sid:s.properties.sheetId,novo};LS.set('mc-g',g);return g}
-const gLinha=d=>[d.id,d.k==='compra'?'compra':(d.cat||''),d.nome||d.desc||'',new Date().toLocaleString('pt-BR'),JSON.stringify(d)];
+const gLinha=d=>[d.id,d.k==='compra'?'compra':d.k==='meta'?'objetivo':(d.cat||''),d.nome||d.desc||'',new Date().toLocaleString('pt-BR'),JSON.stringify(d)];
 async function gEnvia(op){const g=await gPlanilha(),R=r=>encodeURIComponent(r);
   if(op.a==='list'){const r=await gf(SHAPI+g.id+'/values/'+R('dados!E2:E'));const docs=[];for(const v of r.values||[]){try{const d=JSON.parse(v[0]);if(d&&d.id)docs.push(d)}catch(e){}}return{docs}}
   const ids=((await gf(SHAPI+g.id+'/values/'+R('dados!A2:A'))).values||[]).map(x=>x[0]);

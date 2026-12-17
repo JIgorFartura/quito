@@ -6,7 +6,7 @@
 (function(){try{
   var h=location.hash||'';
   if(/access_token=|error=/.test(h)){location.replace('app.html'+h);return}
-  var q=location.search||'';if(/[?&]inicio\b/.test(q))return;
+  if(/[?&](inicio|modelo)\b/.test(location.search))return;
   var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
   var ls=window.localStorage,usa=['mc-modo','mc-sheet','mc-g','mc-docs','mc-docs-pl'].some(function(k){return ls.getItem(k)!=null});
   if(sa||usa)location.replace('app.html');
@@ -16,11 +16,13 @@
 <title>Quitô · Seu mês, quitado</title>
 <meta name="description" content="Contas fixas, cartões, financiamentos e pensão num painel só. Marque o que pagou e veja na hora quanto ainda falta no mês. Grátis, e seus dados ficam no seu Google Drive.">
 <meta property="og:title" content="Quitô: seu mês, quitado">
-<meta property="og:description" content="Contas fixas, cartões, financiamentos e pensão num painel só. Grátis.">
-<meta property="og:image" content="https://jigorfartura.github.io/quito/icone-1024.png">
+<meta property="og:description" content="Contas, cartões, financiamentos e objetivos num painel só. Grátis, e seus dados ficam no seu Google Drive.">
+<meta property="og:image" content="https://jigorfartura.github.io/quito/compartilhar.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Quitô">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://jigorfartura.github.io/quito/">
-<meta name="theme-color" content="#eef2f9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0a0f1e">
 <link rel="manifest" href="app-contas.webmanifest">
 <link rel="apple-touch-icon" href="icone-contas-180.png">
 <link rel="icon" href="icone-contas-192.png">
@@ -28,247 +30,336 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#eef2f9;--surf:#ffffff;--ink:#0f1b33;--mute:#56627a;--line:#d8dfec;
-  --brand:#2d5bff;--brand-ink:#ffffff;--deep:#0f1b33;--deep-ink:#e9eefb;--deep-mute:#a9b4cc;
-  --fixa:#6a4ce2;--pensao:#00a383;--fin:#e2621f;--cartao:#d63f7f;
-  --mark-2:#8aa4ff;--mark-3:#c7d3ff;
-  --r:18px;
+  --bg:#0a0f1e;--bg2:#111a30;--ink:#eef2fb;--mute:#a3aec6;--line:#24304a;
+  --brand:#7591ff;--brand-ink:#0a0f1e;
+  --fixa:#a08bff;--cartao:#ff7cb2;--fin:#ff9157;--pensao:#2fd3ab;
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0a0f1e;--surf:#121a2e;--ink:#e9eefb;--mute:#a1acc4;--line:#24304a;
-  --brand:#7591ff;--brand-ink:#0a0f1e;--deep:#121a2e;--deep-ink:#e9eefb;--deep-mute:#a1acc4;
-  --fixa:#a08bff;--pensao:#2fd3ab;--fin:#ff9157;--cartao:#ff7cb2;
-  --mark-2:#4867d8;--mark-3:#2b3d82;
-}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Manrope,system-ui,sans-serif;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);overflow-x:clip}
 a{color:inherit}
-h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,sans-serif;margin:0;letter-spacing:-.02em}
-.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,sans-serif;margin:0;letter-spacing:-.03em}
 :focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
 
-/* topo */
-.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 24px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em}
-.marca svg{width:34px;height:34px}
-.lnk{font-weight:700;font-size:15px;text-decoration:none;padding:10px 4px}
-.lnk:hover{color:var(--brand)}
+/* topo fixo */
+.top{position:fixed;inset:0 0 auto 0;z-index:20;padding:calc(12px + env(safe-area-inset-top)) 0 12px;
+  background:linear-gradient(var(--bg) 40%,transparent)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 23px/1 "Bricolage Grotesque",sans-serif}
+.marca svg{width:38px;height:38px}
+.mini{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;
+  background:rgba(255,255,255,.08);font:700 14px/1 Manrope,sans-serif;text-decoration:none}
 
-/* herói */
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:36px 0 72px}
-.hero h1{font-size:clamp(46px,7.4vw,92px);line-height:.95;font-weight:800;letter-spacing:-.045em}
-.hero p.sub{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:30em;margin:22px 0 30px}
-.acoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;
-  font:700 16px/1 Manrope,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
-.btn-g{background:var(--brand);color:var(--brand-ink);box-shadow:0 10px 24px -12px var(--brand)}
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;
+  font:700 16px/1 Manrope,sans-serif;text-decoration:none;transition:transform .15s}
+.btn-g{background:var(--brand);color:var(--brand-ink)}
 .btn-g:hover{transform:translateY(-1px)}
 .btn-g .gi{width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center}
 .btn-g .gi svg{width:15px;height:15px}
-.btn-s{color:var(--ink);background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
-.btn-s:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
-.nota{font-size:14px;color:var(--mute);margin-top:16px}
 
-.aneis{position:relative;justify-self:center;width:min(100%,460px)}
-.aneis svg.rg{width:100%;height:auto;display:block}
-.trk{fill:none;stroke-width:22;opacity:.14}
-.arc{fill:none;stroke-width:22;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;
-  stroke-dasharray:var(--c);stroke-dashoffset:var(--c);animation:fecha 1.6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d)}
-@keyframes fecha{to{stroke-dashoffset:var(--o)}}
-.disco{position:relative}
-.centro{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+/* história com rolagem */
+.story{position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+.palco{position:relative;width:min(78vw,520px);aspect-ratio:1;transform:scale(var(--s,.72));transition:transform .2s linear}
+.palco > svg{width:100%;height:100%;display:block;overflow:visible}
+.trk{fill:none;stroke-width:24;opacity:.13}
+.arc{fill:none;stroke-width:24;stroke-linecap:round;transform:rotate(-90deg);transform-origin:200px 200px}
+.centro{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .centro small{font-size:14px;color:var(--mute);font-weight:600}
-.centro b{display:block;font:800 clamp(28px,3.6vw,40px)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;margin:4px 0}
-.leg{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:22px 0 0;padding:0;list-style:none;font-size:14px}
-.leg li{display:flex;align-items:center;gap:9px;color:var(--mute)}
-.leg li b{color:var(--ink);font-weight:700}
-.leg i{width:12px;height:12px;border-radius:50%;flex:none}
-.exemplo{font-size:12px;color:var(--mute);text-align:center;margin-top:12px}
+.centro b{display:block;font:800 clamp(30px,6vw,46px)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;margin:4px 0;font-variant-numeric:tabular-nums}
+.aneis{transition:transform .5s cubic-bezier(.5,0,.2,1),opacity .4s}
+.fim .aneis{transform:scale(.3);opacity:0}
+.fim .centro{opacity:0;transition:opacity .25s}
+.logo{position:absolute;inset:10%;opacity:0;transform:scale(.6);transition:opacity .3s,transform .5s cubic-bezier(.3,1.5,.5,1)}
+.logo svg{width:100%;height:100%;overflow:visible}
+.fim .logo{opacity:1;transform:none}
+.fim .logo .coin{animation:cai .8s .1s cubic-bezier(.3,1.5,.5,1) both}
+.fim .logo .sg{animation:enche .45s ease-out both}
+.fim .logo .s0{animation-delay:.55s}
+.fim .logo .s1{animation-delay:.75s}
+.fim .logo .s2{animation-delay:.95s}
+.fim .logo .s3{animation-delay:1.15s}
+.logo .ck{stroke-dasharray:110}.fim .logo .ck{animation:risca .4s 1.45s ease-out both}
+.fim .logo .wal{transform-origin:232px 454px;animation:pula .35s 1.75s ease-out}
+@keyframes cai{from{transform:translateY(-150px);opacity:0}to{transform:none;opacity:1}}@keyframes enche{from{stroke-dasharray:0 600}}@keyframes risca{from{stroke-dashoffset:110}}@keyframes pula{50%{transform:scale(1.05,.95)}}
+.exemplo{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:12px;color:var(--mute)}
 
-/* blocos */
-section{padding:72px 0}
+.steps{position:relative;margin-top:-100vh;margin-top:-100svh}
+.step{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:110px 0 60px}
+.step .card{max-width:460px}
+.hero h1{font-size:clamp(52px,8.5vw,112px);line-height:.92;font-weight:800;letter-spacing:-.05em}
+.hero p{color:var(--mute);font-size:clamp(17px,1.6vw,20px);max-width:28em;margin:22px 0 30px}
+.hero .nota{font-size:14px;margin-top:14px;color:var(--mute)}
+.desce{display:flex;align-items:center;gap:10px;margin-top:40px;font-size:14px;color:var(--mute)}
+.desce i{width:22px;height:34px;border:2px solid var(--mute);border-radius:12px;position:relative}
+.desce i::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--mute);animation:roda 1.6s infinite}
+@keyframes roda{60%{transform:translateY(9px);opacity:0}100%{opacity:0}}
+
+.tag{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15px;margin-bottom:16px}
+.tag i{width:12px;height:12px;border-radius:50%}
+.step h2{font-size:clamp(36px,5vw,64px);line-height:.98;font-weight:800;margin-bottom:18px}
+.step p{color:var(--mute);margin:0 0 22px;font-size:18px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:16px;padding:14px 16px;font-size:15px}
+.item + .item{margin-top:10px}
+.item b{font-weight:700}
+.item span{color:var(--mute);font-size:13px;display:block}
+.item em{font-style:normal;font-weight:700;white-space:nowrap}
+.item .pago{color:var(--pensao)}
+.step .card{opacity:.25;transform:translateY(24px);transition:opacity .5s,transform .5s}
+.step.on .card{opacity:1;transform:none}
+.final h2{font-size:clamp(40px,6vw,80px);line-height:.95;letter-spacing:-.045em}
+
+/* resto da página */
+.solido{position:relative;z-index:2;background:var(--bg)}
+section.bloco{padding:96px 0}
 .tit{max-width:640px;margin-bottom:40px}
-.tit h2{font-size:clamp(32px,4.2vw,50px);line-height:1.02;font-weight:800}
+.tit h2{font-size:clamp(32px,4.4vw,54px);line-height:1;font-weight:800}
 .tit p{color:var(--mute);margin:14px 0 0;font-size:18px}
-
-.tipos{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px}
-.tipo{display:grid;grid-template-columns:56px 1fr;gap:18px;padding:26px 0;border-top:1.5px solid var(--line)}
-.tipo h3{font-size:22px;font-weight:700;margin-bottom:6px}
-.tipo p{margin:0;color:var(--mute)}
-.tipo svg{width:56px;height:56px}
-
-.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:p}
-.passo{background:var(--surf);border-radius:var(--r);padding:28px 26px 30px;position:relative}
-.passo::before{counter-increment:p;content:counter(p);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;
-  background:var(--brand);color:var(--brand-ink);font:800 20px/1 "Bricolage Grotesque",sans-serif;margin-bottom:22px}
-.passo h3{font-size:21px;font-weight:700;margin-bottom:8px}
-.passo p{margin:0;color:var(--mute)}
-
-.priv{background:var(--deep);color:var(--deep-ink);border-radius:28px;padding:56px clamp(24px,5vw,64px);
-  display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
-.priv h2{font-size:clamp(30px,3.8vw,46px);line-height:1.04;font-weight:800}
-.priv ul{list-style:none;margin:0;padding:0;display:grid;gap:18px}
-.priv li{display:grid;grid-template-columns:28px 1fr;gap:12px;color:var(--deep-mute)}
-.priv li b{color:var(--deep-ink);display:block;font-weight:700}
-.priv li svg{width:24px;height:24px;margin-top:2px}
-.priv a{color:var(--deep-ink);font-weight:700}
-
-.app{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.app div{background:var(--surf);border-radius:var(--r);padding:26px}
-.app h3{font-size:20px;margin-bottom:6px}
-.app p{margin:0;color:var(--mute)}
-
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grade div{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:26px}
+.grade h3{font-size:20px;margin-bottom:8px}
+.grade p{margin:0;color:var(--mute)}
+.grade svg{width:26px;height:26px;margin-bottom:16px;color:var(--brand)}
 .faq{max-width:760px}
-.faq details{border-top:1.5px solid var(--line);padding:4px 0}
-.faq details:last-child{border-bottom:1.5px solid var(--line)}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;
-  padding:18px 0;font:700 18px/1.3 Manrope,sans-serif}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font:700 18px/1.3 Manrope,sans-serif}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";width:12px;height:12px;flex:none;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
-.faq details[open] summary::after{transform:rotate(225deg) translate(-3px,0)}
+.faq summary::after{content:"";width:11px;height:11px;flex:none;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(225deg)}
 .faq details p{margin:0 0 20px;color:var(--mute);max-width:62ch}
+.cta{text-align:center;padding:110px 0 120px}
+.cta h2{font-size:clamp(42px,7vw,88px);line-height:.95;font-weight:800;letter-spacing:-.045em;margin-bottom:30px}
+footer{border-top:1px solid var(--line);padding:26px 0 calc(26px + env(safe-area-inset-bottom));font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+footer nav{display:flex;gap:20px}footer a{text-decoration:none;font-weight:600}
 
-.fim{text-align:center;padding:88px 0 96px}
-.fim h2{font-size:clamp(38px,6vw,72px);font-weight:800;line-height:.98;letter-spacing:-.04em;margin-bottom:28px}
-.fim .acoes{justify-content:center}
-
-footer{border-top:1.5px solid var(--line);padding:26px 0 calc(26px + env(safe-area-inset-bottom));font-size:14px;color:var(--mute)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
-footer nav{display:flex;gap:20px}
-footer a{text-decoration:none;font-weight:600}
-footer a:hover{color:var(--ink)}
-
-@media (max-width:860px){
-  .hero{grid-template-columns:1fr;gap:36px;padding:18px 0 56px}
-  .aneis{width:min(100%,380px)}
-  .tipos{grid-template-columns:1fr}
-  .passos,.app,.priv{grid-template-columns:1fr}
-  section{padding:56px 0}
+/* painel real */
+.painel{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.fones{position:relative;height:560px}
+.fone{position:absolute;width:250px;aspect-ratio:390/844;border-radius:38px;border:9px solid #1f2a47;background:#000;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.fone img{width:100%;height:100%;object-fit:cover;display:block}
+.fone.f1{left:0;top:0;z-index:2}.fone.f2{left:200px;top:56px;transform:rotate(4deg)}
+.ptxt h2{font-size:clamp(34px,4.4vw,54px);line-height:1;font-weight:800;margin-bottom:12px}
+.pl{color:var(--mute);margin:0 0 28px}
+.feat{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.feat li{display:grid;grid-template-columns:44px 1fr;gap:16px;color:var(--mute)}
+.feat b{display:block;color:var(--ink);font-size:19px;margin-bottom:2px}
+.feat .fi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.feat .fi svg{width:22px;height:22px}
+.barfixa{display:none}
+@media (max-width:899px){
+  .painel{grid-template-columns:1fr;gap:36px}
+  .fones{height:440px;max-width:340px;width:100%;margin:0 auto}
+  .fone{width:190px;border-radius:30px;border-width:7px}.fone.f2{left:auto;right:0;top:40px}
+  .barfixa{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(transparent,var(--bg) 35%);transform:translateY(110%);transition:transform .3s}
+  .barfixa.on{transform:none}
 }
-@media (max-width:420px){.btn{width:100%}.acoes{flex-direction:column;align-items:stretch}}
-@media (prefers-reduced-motion:reduce){.arc{animation:none;stroke-dashoffset:var(--o)}.btn{transition:none}}
+/* computador: anéis à direita, texto à esquerda */
+@media (min-width:900px){
+  .stage{justify-items:end;padding-right:max(4vw,calc((100vw - 1180px)/2 + 10px))}
+  .palco{width:min(44vw,560px)}
+  .exemplo{left:auto;right:max(4vw,calc((100vw - 1180px)/2 + 10px));width:min(44vw,560px)}
+  .step .card{max-width:min(46vw,520px)}
+}
+/* celular: anéis em cima, cartão de texto embaixo */
+@media (max-width:899px){
+  .stage{align-items:start;padding-top:calc(76px + env(safe-area-inset-top))}
+  .palco{width:min(64vw,270px);transform-origin:50% 0}
+  .step{align-items:flex-end;padding:0 0 calc(40px + env(safe-area-inset-bottom))}
+  .step .card{background:rgba(17,26,48,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:24px;padding:24px 22px;width:100%}
+  .step.hero .card,.step.final .card{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
+  .step.hero{align-items:flex-end}
+  .step h2{font-size:clamp(28px,8vw,38px);margin-bottom:10px}
+  .step p{font-size:16px;margin-bottom:16px}
+  .tag{margin-bottom:10px}
+  .grade{grid-template-columns:1fr}
+  .exemplo{display:none}
+  .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .palco,.step .card,.logo,.aneis,.centro{transition:none}
+  .logo *{animation:none!important}
+  .desce i::after{animation:none}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="marca" href="./?inicio" aria-label="Quitô, início">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="3" width="30" height="30" rx="8" style="fill:var(--mark-3)"/><rect x="9.5" y="8.5" width="30" height="30" rx="8" style="fill:var(--mark-2)"/><rect x="4" y="14" width="30" height="30" rx="8" fill="#2d5bff"/><path d="M11.5 29.5l5.2 5.2L27 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Quitô
-    </a>
-    <a class="lnk" href="app.html">Já uso o Quitô</a>
-  </header>
+<header class="top"><div class="wrap">
+  <a class="marca" href="./?inicio" aria-label="Quitô, início">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#e8eeff"/><g><circle cx="262" cy="196" r="124" fill="#fff" stroke="#0f1b33" stroke-width="14"/><circle cx="262" cy="196" r="92" fill="none" stroke="#6a4ce2" stroke-width="34" stroke-dasharray="130.5 578.1" stroke-dashoffset="-0.0" transform="rotate(-90 262 196)"/><circle cx="262" cy="196" r="92" fill="none" stroke="#e24d8b" stroke-width="34" stroke-dasharray="130.5 578.1" stroke-dashoffset="-144.5" transform="rotate(-90 262 196)"/><circle cx="262" cy="196" r="92" fill="none" stroke="#f47230" stroke-width="34" stroke-dasharray="130.5 578.1" stroke-dashoffset="-289.0" transform="rotate(-90 262 196)"/><circle cx="262" cy="196" r="92" fill="none" stroke="#00b894" stroke-width="34" stroke-dasharray="130.5 578.1" stroke-dashoffset="-433.5" transform="rotate(-90 262 196)"/>
+<circle cx="262" cy="196" r="68" fill="#fff" stroke="#0f1b33" stroke-width="10"/>
+<path d="M230 198 l22 22 l44 -48" fill="none" stroke="#2d5bff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g><rect x="64" y="238" width="336" height="216" rx="44" fill="#2d5bff" stroke="#0f1b33" stroke-width="14"/>
+<path d="M98 278 H366" stroke="#8aa4ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 18"/>
+<rect x="292" y="304" width="150" height="92" rx="34" fill="#8aa4ff" stroke="#0f1b33" stroke-width="14"/>
+<circle cx="340" cy="350" r="15" fill="#fff" stroke="#0f1b33" stroke-width="9"/></g></svg>
+    Quitô
+  </a>
+  <a class="mini" href="app.html?entrar">Entrar</a>
+</div></header>
 
-  <main>
-  <div class="hero">
-    <div>
-      <h1>Seu mês,<br>quitado.</h1>
-      <p class="sub">Contas fixas, cartões, financiamentos e pensão num painel só. Marcou que pagou, o anel fecha, e você vê na hora quanto ainda falta.</p>
-      <div class="acoes">
-        <a class="btn btn-g" href="app.html?entrar"><span class="gi"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.6 7.1l7.4 5.7c4.3-4 6.9-9.9 6.9-17.3z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg></span>Entrar com Google</a>
-        <a class="btn btn-s" href="#como">Como funciona</a>
-      </div>
-      <p class="nota">Grátis. Seus dados ficam no seu próprio Google Drive.</p>
-    </div>
-
-    <figure class="aneis" style="margin:0" aria-label="Exemplo de mês: R$ 940 ainda a pagar de R$ 4.180">
-      <div class="disco"><svg class="rg" viewBox="0 0 400 400" aria-hidden="true">
-        <!-- raios 182, 152, 122, 92 -->
+<main>
+<div class="story" id="story">
+  <div class="stage" aria-hidden="true">
+    <div class="palco" id="palco">
+      <svg class="aneis" viewBox="0 0 400 400">
         <circle class="trk" cx="200" cy="200" r="182" style="stroke:var(--fixa)"/>
-        <circle class="trk" cx="200" cy="200" r="152" style="stroke:var(--cartao)"/>
-        <circle class="trk" cx="200" cy="200" r="122" style="stroke:var(--fin)"/>
-        <circle class="trk" cx="200" cy="200" r="92"  style="stroke:var(--pensao)"/>
-        <circle class="arc" cx="200" cy="200" r="182" style="stroke:var(--fixa);--c:1143.5;--o:228.7;--d:.15s"/>
-        <circle class="arc" cx="200" cy="200" r="152" style="stroke:var(--cartao);--c:955.0;--o:477.5;--d:.3s"/>
-        <circle class="arc" cx="200" cy="200" r="122" style="stroke:var(--fin);--c:766.5;--o:0.01;--d:.45s"/>
-        <circle class="arc" cx="200" cy="200" r="92"  style="stroke:var(--pensao);--c:578.1;--o:0.01;--d:.6s"/>
+        <circle class="trk" cx="200" cy="200" r="150" style="stroke:var(--cartao)"/>
+        <circle class="trk" cx="200" cy="200" r="118" style="stroke:var(--fin)"/>
+        <circle class="trk" cx="200" cy="200" r="86" style="stroke:var(--pensao)"/>
+        <circle class="arc" id="a0" cx="200" cy="200" r="182" style="stroke:var(--fixa)"/>
+        <circle class="arc" id="a1" cx="200" cy="200" r="150" style="stroke:var(--cartao)"/>
+        <circle class="arc" id="a2" cx="200" cy="200" r="118" style="stroke:var(--fin)"/>
+        <circle class="arc" id="a3" cx="200" cy="200" r="86" style="stroke:var(--pensao)"/>
       </svg>
-      <div class="centro"><small>falta pagar</small><b>R$ 940</b><small>de R$ 4.180</small></div></div>
-      <ul class="leg">
-        <li><i style="background:var(--fixa)"></i><span><b>Fixas</b> 4 de 5 pagas</span></li>
-        <li><i style="background:var(--cartao)"></i><span><b>Cartões</b> 1 de 2 pagos</span></li>
-        <li><i style="background:var(--fin)"></i><span><b>Financiamentos</b> em dia</span></li>
-        <li><i style="background:var(--pensao)"></i><span><b>Pensão</b> paga</span></li>
-      </ul>
-      <figcaption class="exemplo">Exemplo de um mês no painel</figcaption>
-    </figure>
+      <div class="centro"><small>falta pagar</small><b id="falta">R$ 4.180</b><small>de R$ 4.180</small></div>
+      <div class="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#e8eeff"/><g class="coin"><circle cx="262" cy="196" r="124" fill="#fff" stroke="#0f1b33" stroke-width="14"/><circle class="sg s0" style="--d:130.5 578.1" cx="262" cy="196" r="92" fill="none" stroke="#6a4ce2" stroke-width="34" stroke-dasharray="130.5 578.1" stroke-dashoffset="-0.0" transform="rotate(-90 262 196)"/><circle class="sg s1" style="--d:130.5 578.1" cx="262" cy="196" r="92" fill="none" stroke="#e24d8b" stroke-width="34" stroke-dasharray="130.5 578.1" stroke-dashoffset="-144.5" transform="rotate(-90 262 196)"/><circle class="sg s2" style="--d:130.5 578.1" cx="262" cy="196" r="92" fill="none" stroke="#f47230" stroke-width="34" stroke-dasharray="130.5 578.1" stroke-dashoffset="-289.0" transform="rotate(-90 262 196)"/><circle class="sg s3" style="--d:130.5 578.1" cx="262" cy="196" r="92" fill="none" stroke="#00b894" stroke-width="34" stroke-dasharray="130.5 578.1" stroke-dashoffset="-433.5" transform="rotate(-90 262 196)"/>
+<circle cx="262" cy="196" r="68" fill="#fff" stroke="#0f1b33" stroke-width="10"/>
+<path class="ck" d="M230 198 l22 22 l44 -48" fill="none" stroke="#2d5bff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g class="wal"><rect x="64" y="238" width="336" height="216" rx="44" fill="#2d5bff" stroke="#0f1b33" stroke-width="14"/>
+<path d="M98 278 H366" stroke="#8aa4ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 18"/>
+<rect x="292" y="304" width="150" height="92" rx="34" fill="#8aa4ff" stroke="#0f1b33" stroke-width="14"/>
+<circle cx="340" cy="350" r="15" fill="#fff" stroke="#0f1b33" stroke-width="9"/></g></svg></div>
+    </div>
+    <div class="exemplo">Valores de exemplo</div>
   </div>
 
-  <section id="contas">
-    <div class="tit">
-      <h2>Cada conta do jeito que ela funciona.</h2>
-      <p>Planilha trata tudo igual. O Quitô separa o que vence todo mês, o que tem fatura, o que tem parcela e o que muda com o salário mínimo.</p>
-    </div>
-    <div class="tipos">
-      <div class="tipo">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="var(--fixa)" stroke-width="8" opacity=".15"/><circle cx="28" cy="28" r="22" fill="none" stroke="var(--fixa)" stroke-width="8" stroke-linecap="round" stroke-dasharray="110.6 138.2" transform="rotate(-90 28 28)"/></svg>
-        <div><h3>Contas fixas</h3><p>Aluguel, luz, internet, escola. Conta que muda de valor, como a luz, pede para você confirmar quanto veio na hora de marcar como paga.</p></div>
-      </div>
-      <div class="tipo">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="var(--cartao)" stroke-width="8" opacity=".15"/><circle cx="28" cy="28" r="22" fill="none" stroke="var(--cartao)" stroke-width="8" stroke-linecap="round" stroke-dasharray="69.1 138.2" transform="rotate(-90 28 28)"/></svg>
-        <div><h3>Cartões</h3><p>Cada compra cai na fatura certa pelo dia de fechamento. Comprou parcelado para alguém? O Quitô mostra quem te deve quanto em cada mês.</p></div>
-      </div>
-      <div class="tipo">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="var(--fin)" stroke-width="8" opacity=".15"/><circle cx="28" cy="28" r="22" fill="none" stroke="var(--fin)" stroke-width="8" stroke-linecap="round" stroke-dasharray="41.5 138.2" transform="rotate(-90 28 28)"/></svg>
-        <div><h3>Financiamentos</h3><p>Carro, casa, empréstimo. Envie o PDF do banco e as parcelas entram sozinhas, com quantas faltam e quando termina.</p></div>
-      </div>
-      <div class="tipo">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="var(--pensao)" stroke-width="8" opacity=".15"/><circle cx="28" cy="28" r="22" fill="none" stroke="var(--pensao)" stroke-width="8" stroke-linecap="round" stroke-dasharray="138.2 138.2" transform="rotate(-90 28 28)"/></svg>
-        <div><h3>Pensão</h3><p>Defina como porcentagem do salário mínimo e o valor se atualiza quando o mínimo muda. Sem conta de cabeça em janeiro.</p></div>
-      </div>
-    </div>
-  </section>
+  <div class="steps">
+    <div class="step hero on" data-step="-1"><div class="wrap" style="width:100%"><div class="card">
+      <h1>Seu mês,<br>quitado.</h1>
+      <p>Contas fixas, cartões, financiamentos e pensão num painel só. Role a página e veja um mês sendo pago.</p>
+      <a class="btn btn-g" href="app.html?entrar"><span class="gi"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.6 7.1l7.4 5.7c4.3-4 6.9-9.9 6.9-17.3z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg></span>Entrar com Google</a>
+      <p class="nota">Grátis. Seus dados ficam no seu próprio Google Drive.</p>
+      <div class="desce"><i></i>Role para ver como funciona</div>
+    </div></div></div>
 
-  <section id="como">
-    <div class="tit"><h2>Pronto em três passos.</h2></div>
-    <div class="passos">
-      <div class="passo"><h3>Entre com Google</h3><p>Um toque. O Quitô cria a planilha "Quitô - dados" no seu Drive e guarda tudo lá.</p></div>
-      <div class="passo"><h3>Cadastre suas contas</h3><p>Nome, valor e vencimento. Para financiamento, é só mandar o PDF do banco.</p></div>
-      <div class="passo"><h3>Marque o que pagou</h3><p>Os anéis vão fechando ao longo do mês. Quando todos fecham, o mês está quitado.</p></div>
-    </div>
-  </section>
+    <div class="step" data-step="0"><div class="wrap" style="width:100%"><div class="card">
+      <div class="tag"><i style="background:var(--fixa)"></i>Contas fixas</div>
+      <h2>O que vence todo mês, num anel só.</h2>
+      <p>Aluguel, luz, internet, escola. Marcou como pago, o anel avança.</p>
+      <div class="item"><div><b>Luz</b><span>Valor muda todo mês: você confirma ao pagar</span></div><em class="pago">R$ 186 pago</em></div>
+    </div></div></div>
 
-  <section id="dados">
-    <div class="priv">
-      <h2>Seus dados ficam com você. Nem quem criou o Quitô vê.</h2>
-      <ul>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4zM4 7l2-3h12l2 3"/></svg><span><b>No seu Google Drive</b>Tudo fica numa planilha sua. Uma cópia no aparelho deixa o painel rápido.</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b>Acesso só à planilha do Quitô</b>O resto do seu Drive fica fora de alcance. O Google confirma isso na tela de login.</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M6 10v7M10 10v7M14 10v7M18 10v7M3 20h18M12 3l9 5H3z"/></svg><span><b>Sem senha de banco</b>Nada de conectar conta bancária. Você cadastra, você controla.</span></li>
+    <div class="step" data-step="1"><div class="wrap" style="width:100%"><div class="card">
+      <div class="tag"><i style="background:var(--cartao)"></i>Cartões</div>
+      <h2>Cada compra na fatura certa.</h2>
+      <p>O Quitô usa o dia de fechamento de cada cartão. E se você parcelou algo para alguém, ele lembra quem te deve.</p>
+      <div class="item"><div><b>Fone parcelado para a Ana</b><span>Parcela 3 de 10, entra na fatura de janeiro</span></div><em>R$ 89</em></div>
+    </div></div></div>
+
+    <div class="step" data-step="2"><div class="wrap" style="width:100%"><div class="card">
+      <div class="tag"><i style="background:var(--fin)"></i>Financiamentos</div>
+      <h2>Manda o PDF do banco. Pronto.</h2>
+      <p>As parcelas entram sozinhas, com quantas faltam e quando o financiamento termina.</p>
+      <div class="item"><div><b>Carro</b><span>Parcela 18 de 48, termina em dez/2029</span></div><em class="pago">R$ 1.240 pago</em></div>
+    </div></div></div>
+
+    <div class="step" data-step="3"><div class="wrap" style="width:100%"><div class="card">
+      <div class="tag"><i style="background:var(--pensao)"></i>Pensão</div>
+      <h2>Atrelada ao salário mínimo.</h2>
+      <p>Defina a porcentagem uma vez. Quando o mínimo muda, o valor se atualiza sozinho.</p>
+      <div class="item"><div><b>Pensão</b><span>30% do salário mínimo</span></div><em class="pago">pago</em></div>
+    </div></div></div>
+
+    <div class="step final" data-step="4"><div class="wrap" style="width:100%"><div class="card">
+      <h2>Tudo pago.<br>Mês quitado.</h2>
+      <p style="margin-top:20px">Com o Quitô, todo mês termina assim.</p>
+    </div></div></div>
+  </div>
+</div>
+
+<div class="solido">
+  <section class="bloco" id="painel"><div class="wrap painel">
+    <div class="fones" aria-hidden="true">
+      <div class="fone f1"><img src="tela-visao-geral.jpg" alt="" width="390" height="844" loading="lazy"></div>
+      <div class="fone f2"><img src="tela-objetivos.jpg" alt="" width="390" height="844" loading="lazy"></div>
+    </div>
+    <div class="ptxt">
+      <h2>Tudo no seu celular. Sem planilha.</h2>
+      <p class="pl">Essas são telas de verdade do Quitô, com valores de exemplo.</p>
+      <ul class="feat">
+        <li><span class="fi" style="--c:var(--brand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><div><b>Objetivos</b>Viagem, reserva, carro novo. Diga quanto e até quando, e o Quitô mostra quanto guardar por mês e por semana.</div></li>
+        <li><span class="fi" style="--c:var(--cartao)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div><b>Avisos</b>O que vence nos próximos dias, o que atrasou e quem precisa te pagar, num só lugar.</div></li>
+        <li><span class="fi" style="--c:var(--pensao)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><div><b>Entradas, se quiser</b>Lance salário e comissões para ver quanto sobra. Não quer? Deixe desligado e use só para as contas.</div></li>
       </ul>
-      <p style="margin:0;grid-column:1/-1;color:var(--deep-mute);font-size:15px">Detalhes na <a href="privacidade.html">política de privacidade</a>.</p>
     </div>
-  </section>
+  </div></section>
 
-  <section id="app">
-    <div class="tit"><h2>Vira app no celular.</h2><p>Sem loja e sem download pesado. Abra este site e adicione à tela de início.</p></div>
-    <div class="app">
+  <section class="bloco" id="dados" style="padding-top:0"><div class="wrap">
+    <div class="tit"><h2>Seus dados ficam com você.</h2><p>Nem quem criou o Quitô consegue ver as suas contas.</p></div>
+    <div class="grade">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4zM4 7l2-3h12l2 3"/></svg><h3>No seu Google Drive</h3><p>Tudo fica numa planilha sua. Uma cópia no aparelho deixa o painel rápido, até sem internet.</p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>Só a planilha do Quitô</h3><p>O resto do seu Drive fica fora de alcance. O Google confirma isso na tela de login.</p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18M6 10v7M10 10v7M14 10v7M18 10v7M3 20h18M12 3l9 5H3z"/></svg><h3>Sem senha de banco</h3><p>Nada de conectar conta bancária. Você cadastra, você controla.</p></div>
+    </div>
+    <p style="color:var(--mute);margin:24px 0 0;font-size:15px">Detalhes na <a href="privacidade.html" style="font-weight:700">política de privacidade</a>.</p>
+  </div></section>
+
+  <section class="bloco" id="app" style="padding-top:0"><div class="wrap">
+    <div class="tit"><h2>Vira app no celular.</h2><p>Sem loja e sem download pesado.</p></div>
+    <div class="grade" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
       <div><h3>iPhone</h3><p>No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</p></div>
       <div><h3>Android</h3><p>No Chrome, abra o menu e toque em Instalar app.</p></div>
     </div>
-  </section>
+  </div></section>
 
-  <section id="duvidas">
+  <section class="bloco" id="duvidas" style="padding-top:0"><div class="wrap">
     <div class="tit"><h2>Dúvidas.</h2></div>
     <div class="faq">
       <details><summary>Quanto custa?</summary><p>Nada. O Quitô é grátis, sem anúncio e sem plano pago.</p></details>
       <details><summary>Preciso ter conta Google?</summary><p>Sim, é ela que guarda a sua planilha. Serve qualquer conta Gmail.</p></details>
-      <details><summary>Funciona sem internet?</summary><p>Funciona. O que você marcar sem conexão fica guardado no aparelho e sobe para a planilha quando a internet voltar.</p></details>
+      <details><summary>Funciona sem internet?</summary><p>Funciona. O que você marcar sem conexão fica no aparelho e sobe para a planilha quando a internet voltar.</p></details>
       <details><summary>Dá para usar no celular e no computador?</summary><p>Dá. Entre com a mesma conta Google nos dois e as contas aparecem iguais.</p></details>
       <details><summary>Por que às vezes pede para entrar de novo?</summary><p>Por segurança o Google renova o acesso a cada hora. Aparece um aviso e um toque resolve, sem perder nada.</p></details>
       <details><summary>Como paro de usar?</summary><p>Em Ajustes, toque em Sair da conta Google. Para tirar o acesso de vez, remova o Quitô em myaccount.google.com/permissions. A planilha continua no seu Drive.</p></details>
     </div>
-  </section>
+  </div></section>
 
-  <div class="fim">
+  <div class="cta"><div class="wrap">
     <h2>Bora quitar<br>o mês?</h2>
-    <div class="acoes"><a class="btn btn-g" href="app.html?entrar"><span class="gi"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.6 7.1l7.4 5.7c4.3-4 6.9-9.9 6.9-17.3z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg></span>Entrar com Google</a></div>
-  </div>
-  </main>
+    <a class="btn btn-g" href="app.html?entrar" style="max-width:360px"><span class="gi"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.6 7.1l7.4 5.7c4.3-4 6.9-9.9 6.9-17.3z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg></span>Entrar com Google</a>
+  </div></div>
 </div>
+</main>
+<div class="barfixa" id="barfixa" aria-hidden="true"><a class="btn btn-g" href="app.html?entrar" tabindex="-1">Entrar com Google, é grátis</a></div>
 <footer><div class="wrap"><span>Quitô, feito no Rio de Janeiro</span><nav><a href="privacidade.html">Privacidade</a><a href="mailto:joseigorfartura@gmail.com">Contato</a></nav></div></footer>
+
+<script>
+(function(){
+  var R=[182,150,118,86],VAL=[1460,980,1240,500],TOT=4180;
+  var arcs=R.map(function(r,i){var c=2*Math.PI*r,el=document.getElementById('a'+i);el.style.strokeDasharray=c;el.style.strokeDashoffset=c;return {el:el,c:c}});
+  var story=document.getElementById('story'),palco=document.getElementById('palco'),falta=document.getElementById('falta');
+  var steps=[].slice.call(document.querySelectorAll('.step'));
+  var fmt=function(n){return 'R$ '+Math.round(n).toLocaleString('pt-BR')};
+  var cl=function(x){return x<0?0:x>1?1:x};
+  var pend=false;
+  function quadro(){
+    pend=false;
+    var vh=window.innerHeight,r=story.getBoundingClientRect();
+    // cada passo ocupa uma tela; o passo 0 começa depois do herói
+    var pos=(-r.top)/vh;            // 0 = topo do herói
+    var pago=0;
+    for(var i=0;i<4;i++){
+      var f=cl(pos-(i+0.5));        // anel i enche enquanto o passo i atravessa a tela
+      arcs[i].el.style.strokeDashoffset=arcs[i].c*(1-f);
+      pago+=VAL[i]*f;
+    }
+    falta.textContent=fmt(TOT-pago);
+    var s=0.72+0.28*cl(pos/4.5);    // os anéis crescem ao longo da história
+    palco.style.setProperty('--s',s.toFixed(3));
+    palco.classList.toggle('fim',pos>=4.45);
+    steps.forEach(function(st){var b=st.getBoundingClientRect();st.classList.toggle('on',b.top<vh*0.75&&b.bottom>vh*0.25)});
+  }
+  var bar=document.getElementById('barfixa'),solido=document.querySelector('.solido'),cta=document.querySelector('.cta');
+  function barra(){var vh=innerHeight,a=solido.getBoundingClientRect().top<vh*0.6,c=cta.getBoundingClientRect().top<vh;var on=a&&!c;bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',on?'false':'true');bar.firstElementChild.tabIndex=on?0:-1}
+  function pede(){barra();if(!pend){pend=true;requestAnimationFrame(quadro)}}
+  addEventListener('scroll',pede,{passive:true});addEventListener('resize',pede);quadro();barra();
+})();
+</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
