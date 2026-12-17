@@ -122,6 +122,8 @@ body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left)
   <a class="logo" href="#geral" aria-label="Quitô"><svg viewBox="0 0 48 48" aria-hidden="true" class="mark"><rect x="15" y="3" width="30" height="30" rx="8" style="fill:var(--mark-3)"/><rect x="9.5" y="8.5" width="30" height="30" rx="8" style="fill:var(--mark-2)"/><rect x="4" y="14" width="30" height="30" rx="8" fill="#2d5bff"/><path d="M11.5 29.5l5.2 5.2L27 24" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <a class="nv" href="#geral" data-v="geral"><i data-ic="grid"></i><span class="tip">Visão geral</span></a>
   <a class="nv" href="#contas" data-v="contas"><i data-ic="list"></i><span class="tip">Contas</span><span class="badge" id="nContas"></span></a>
+  <a class="nv" href="#avisos" data-v="avisos"><i data-ic="bellnav"></i><span class="tip">Avisos</span><span class="badge" id="nAvisos"></span></a>
+  <a class="nv" href="#entradas" data-v="entradas" id="nvEnt" hidden><i data-ic="ent"></i><span class="tip">Entradas</span></a>
   <a class="nv" href="#cartao" data-v="cartao"><i data-ic="card"></i><span class="tip">Cartão de crédito</span><span hidden id="nCartao"></span></a>
   <span class="sp"></span>
   <button id="tema" type="button" aria-label="Alternar tema"><i data-ic="moon"></i><span class="tip">Tema</span></button>
@@ -341,6 +343,28 @@ details summary{cursor:pointer;color:var(--ink-2);font-size:var(--t-13);margin-t
 .cat{font-size:var(--t-13);color:var(--ink-2)}.cat i{display:none}
 @media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpi{padding:14px 16px}.kpi.main{grid-column:1/-1}.kpi:nth-child(n+2){border-top:1px solid var(--line)}.kpi:nth-child(2){border-left:0}.kpi:nth-child(4){grid-column:1/-1;border-left:0}.split{grid-template-columns:1fr}.row2{grid-template-columns:minmax(0,1fr) auto}.row2>:nth-child(2){display:none}.row2 .c6{grid-column:1/-1;justify-content:flex-start}}
 </style>
+<style>
+.avtopo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:18px 20px}
+.avtopo b{font-size:var(--t-20);font-weight:600;display:block}.avtopo small{color:var(--mute);font-size:var(--t-13)}
+.avgrp{margin-top:24px}.avgrp h2{font-size:var(--t-16);font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.avgrp h2 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.avgrp .card{padding:6px 16px}
+.avnota{margin-top:24px;font-size:var(--t-13);color:var(--mute);max-width:62ch}
+</style>
+<section class="view" id="v-avisos" hidden>
+  <div class="card avtopo"><div><b id="avRes">Tudo em dia</b><small id="avSub"></small></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="sm" id="avNotif">Avisar neste aparelho</button><button type="button" class="sm ghost" id="avAjustes">Antecedência</button></div></div>
+  <div id="avLista"></div>
+  <p class="avnota" id="avNota">Os avisos do aparelho aparecem quando o Quitô está aberto ou foi aberto há pouco. Com o app fechado por muito tempo, o celular não é avisado.</p>
+</section>
+<section class="view" id="v-entradas" hidden>
+  <div class="kpis">
+    <div class="kpi main"><span class="lab">Sobra em <span class="mesNome"></span></span><b class="num" id="eSobra">—</b><small id="eSobraSub"></small></div>
+    <div class="kpi"><span class="lab">Entradas do mês</span><b class="num" id="eTot">—</b><small id="eFalta"></small></div>
+    <div class="kpi"><span class="lab">Contas do mês</span><b class="num" id="eContas">—</b></div>
+    <div class="kpi"><span class="lab">Já recebido</span><b class="num" id="eRec">—</b></div>
+  </div>
+  <div class="block"><div class="bh"><h2>O que entra em <span class="mesNome"></span></h2><button class="sm" data-nova="entrada"><i data-ic="plus"></i>Entrada</button></div><div class="card"><ul class="ls" id="eLista"></ul></div></div>
+</section>
 <section class="view" id="v-cartao" hidden>
   <div class="kpis">
     <div class="kpi main"><span class="lab">Sua parte nas faturas de <span class="mesNome"></span></span><b class="num" id="suaParte">R$ 0,00</b><small id="cProx"></small></div>
@@ -454,12 +478,14 @@ svg .pr{fill:none;stroke:var(--c);stroke-linecap:round;transition:stroke-dashoff
   .drow{flex-direction:column;gap:20px}.donut{width:170px}.dleg{width:100%}.mtit{font-size:24px}}
 @media(prefers-reduced-motion:reduce){svg .pr{transition:none}}
 
+label.chk{display:flex;width:auto;height:auto;min-height:40px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);place-items:normal;transform:none;text-align:left}label.chk:hover{border:0}label.chk:active{transform:none}label.chk input{flex:none}
+@media(max-width:600px){.fbtn{flex-wrap:wrap;justify-content:flex-end}.fbtn #irFin{flex-basis:100%;justify-content:flex-start;order:-1}.fbtn .sp{display:none}}
 </style>
 <div id="scrim" hidden></div>
 <aside id="drawer" hidden aria-label="Painel">
 <form class="fm" id="fm" hidden>
   <div class="dh"><h2 id="fmTit">Nova conta</h2><button type="button" class="ghost icon sm" data-fechar="1" aria-label="Fechar"><i data-ic="x"></i></button></div>
-  <div class="seg" id="fTabs" style="margin-bottom:18px"><button type="button" data-ft="fixa" aria-pressed="true">Conta</button><button type="button" data-ft="pensao" aria-pressed="false">Pensão</button></div>
+  <div class="seg" id="fTabs" style="margin-bottom:18px"><button type="button" data-ft="fixa" aria-pressed="true">Conta</button><button type="button" data-ft="pensao" aria-pressed="false">Pensão</button><button type="button" data-ft="entrada" aria-pressed="false" id="ftEnt" hidden>Entrada</button></div>
   <div class="fields" id="boxConta">
     <label class="w"><span id="lNome">Nome da conta</span><input id="fNome" maxlength="60" placeholder="Ex.: Aluguel"></label>
     <label><span id="lVal">Valor (R$)</span><input id="fVal" inputmode="decimal" placeholder="0,00"></label>
@@ -548,6 +574,10 @@ svg .pr{fill:none;stroke:var(--c);stroke-linecap:round;transition:stroke-dashoff
     <label style="max-width:260px">Avisar com antecedência de<select id="aviso"><option value="1">1 dia</option><option value="2">2 dias</option><option value="3">3 dias</option><option value="5">5 dias</option><option value="7">7 dias</option></select></label>
     <button id="notif" type="button">Ativar notificações do navegador</button>
     <p id="notifTxt">Funcionam com o painel aberto. Para avisos no celular, use o Google Agenda.</p>
+  </div>
+  <div class="sec"><h3>Entradas</h3>
+    <label class="chk w"><input type="checkbox" id="entOn"> Mostrar a aba Entradas</label>
+    <p>Opcional. Cadastre salário, comissões ou outros valores e veja quanto sobra depois das contas do mês.</p>
   </div>
   <div class="sec" id="secApp" hidden><h3>Aplicativo no computador</h3><p id="appTxt">Instale o Quitô como app no seu computador, com janela e ícone próprios e os mesmos dados.</p><button type="button" id="btnApp2">Instalar no computador</button></div>
   <div class="sec" id="secAgenda"><h3>Google Agenda</h3>
@@ -644,7 +674,7 @@ function doPost(e) {
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
-const ICN={download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',check:'<path d="M20 6 9 17l-5-5"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',sliders:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',plus:'<path d="M5 12h14M12 5v14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',clip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',edit:'<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',calc:'<path d="M3 3v18h18M7 14l4-4 4 4 5-5"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'};
+const ICN={bellnav:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',ent:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',check:'<path d="M20 6 9 17l-5-5"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',sliders:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',plus:'<path d="M5 12h14M12 5v14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',clip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',edit:'<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',calc:'<path d="M3 3v18h18M7 14l4-4 4 4 5-5"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'};
 const ic=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(ICN[n]||'')+'</svg>';
 function hidratar(root){(root||document).querySelectorAll('i[data-ic]').forEach(i=>{i.outerHTML=ic(i.dataset.ic)})}
 hidratar();
@@ -868,15 +898,46 @@ const BADGES=[
   ['Na agenda','Conta enviada ao Google Agenda',()=>contas().some(b=>b.agenda)]
 ];
 
-const VIEWS={geral:'Visão geral',contas:'Contas',cartao:'Cartão de crédito'};
+const VIEWS={geral:'Visão geral',contas:'Contas',avisos:'Avisos',entradas:'Entradas',cartao:'Cartão de crédito'};
+function renderAvisos(){
+  const p=pendencias(),urg=p.filter(x=>x.cls==='atraso'||x.cls==='hoje').length;
+  $('#nAvisos').textContent=p.length||'';$('#nContas').textContent='';
+  if(aba!=='avisos')return;
+  const ym0=curYm(),extra=[];
+  for(const b of fins()){const f=finInfo(b);if(f.ultimo&&f.falta>0&&mDiff(ym0,f.ultimo)<=1&&mDiff(ym0,f.ultimo)>=0)extra.push({tit:'Financiamento '+b.nome,txt:'Faltam '+(mDiff(ym0,f.ultimo)+1)+(mDiff(ym0,f.ultimo)?' parcelas':' parcela')+', termina em '+mesCurto(f.ultimo),v:f.falta})}
+  for(const b of cartoes()){if(!b.fech)continue;const t=hoje();let d=new Date(t.getFullYear(),t.getMonth(),b.fech);if(d<t&&dias(d,t)!==0)d=new Date(t.getFullYear(),t.getMonth()+1,b.fech);const n=dias(d,t);if(n>=0&&n<=3)extra.push({tit:'Fatura '+b.nome+' fecha '+(n===0?'hoje':n===1?'amanhã':'em '+n+' dias'),txt:'Compras depois disso vão para a próxima fatura',v:null})}
+  $('#avRes').textContent=p.length?(urg?urg+(urg===1?' conta pede atenção hoje':' contas pedem atenção hoje'):p.length+(p.length===1?' aviso nos próximos dias':' avisos nos próximos dias')):'Tudo em dia';
+  $('#avSub').textContent='Avisando com '+aviso+(aviso===1?' dia':' dias')+' de antecedência';
+  const item=x=>{const val=x.v!=null?`<span class="num">${brl(x.v)}</span>`:'';
+    const act=x.kind==='conta'||x.kind==='receber'?`<button class="icon sm" data-pay="${esc(x.bid)}" data-ym="${x.ym}" aria-label="Marcar ${esc(x.tit)} como ${x.kind==='receber'?'recebida':'paga'}" title="Marcar como ${x.kind==='receber'?'recebida':'paga'}">${ic('check')}</button>`:x.kind==='cobrar'?`<a class="sm btnlink" href="#cartao">Ver</a>`:'';
+    return`<li class="fi c-${x.cls||'ok'}"><div><b>${esc(x.tit)}</b><small><span class="st">${esc(x.txt)}</span>${x.d?' · '+fmtD(x.d):''}</small></div><div class="rt">${val}${act}</div></li>`};
+  const G=[['Atrasadas','var(--neg)',p.filter(x=>x.cls==='atraso')],['Hoje','var(--warn)',p.filter(x=>x.cls==='hoje')],['Próximos dias','var(--brand)',p.filter(x=>x.cls==='perto')],['Bom saber','var(--neu)',extra]];
+  const h=G.filter(g=>g[2].length).map(([t,c,xs])=>`<div class="avgrp" style="--c:${c}"><h2><i></i>${t}</h2><div class="card"><ul class="flist">${xs.map(item).join('')}</ul></div></div>`).join('');
+  $('#avLista').innerHTML=h||`<div class="avgrp"><div class="card"><p class="empty" style="padding:22px 4px">Nada vencendo nos próximos ${aviso} ${aviso===1?'dia':'dias'}. Quando algo se aproximar, aparece aqui.</p></div></div>`;
+  const nb=$('#avNotif');if(!('Notification' in window)){nb.hidden=true}else if(Notification.permission==='granted'){nb.disabled=true;nb.textContent='Avisos ativados neste aparelho'}else if(Notification.permission==='denied'){nb.disabled=true;nb.textContent='Avisos bloqueados no navegador'}
+}
+function entOn(){const v=LS.get('mc-ent',null);return v===null?docs.some(b=>b.tipo==='receber'):!!v}
+function renderEntradas(){
+  const on=entOn();$('#nvEnt').hidden=!on;$('#ftEnt').hidden=!on&&ftab!=='entrada';$('#entOn').checked=on;
+  if(aba!=='entradas')return;
+  const ym=vym(),soma=a=>a.reduce((t,x)=>t+valMes(x.b,ym),0);
+  const ents=doMes(contas().filter(b=>b.tipo==='receber')),pags=doMes(contas().filter(b=>b.tipo==='pagar'));
+  const tot=soma(ents),rec=soma(ents.filter(x=>x.s.pago)),ct=soma(pags),sobra=tot-ct;
+  $('#eTot').textContent=ents.length?brl(tot):'—';$('#eFalta').textContent=ents.length?(tot-rec>0.004?'falta receber '+brl(tot-rec):'tudo recebido'):'';
+  $('#eContas').textContent=brl(ct);$('#eRec').textContent=ents.length?brl(rec):'—';
+  const sb=$('#eSobra');sb.textContent=ents.length?(sobra<0?'− ':'')+brl(Math.abs(sobra)):'—';sb.style.color=ents.length&&sobra<0?'var(--neg,#d8342c)':'';
+  $('#eSobraSub').textContent=!ents.length?'Cadastre uma entrada para ver':sobra<0?'as contas passam do que entra':'depois de pagar todas as contas';
+  if(ents.length)linhas('#eLista','',ents);
+  else $('#eLista').innerHTML=`<li class="empty">Salário, comissão, um bico: cadastre o que entra no mês.<br><button class="primary sm" data-nova="entrada">${ic('plus')}Nova entrada</button></li>`;
+}
 function render(){
   $('#mes').textContent=MESES[view.m]+' '+view.y;
   $$('.mesNome').forEach(e=>e.textContent=MESES[view.m]);
   const al=pendencias().length;$('#nContas').textContent=al||'';
   $('#pgTit').textContent=VIEWS[aba];
-  $('#pgSub').textContent=aba==='geral'?new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):aba==='contas'?'Fixas, financiamentos, pensão, cartões e entradas':'Faturas e compras parceladas';
-  $('#novo').innerHTML=ic('plus')+(aba==='cartao'?'Nova compra':'Nova conta');
-  renderFixas();renderSim();renderCartao();renderAlertas();renderJogo();renderGeral();
+  $('#pgSub').textContent=aba==='geral'?new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):aba==='contas'?'Fixas, financiamentos, pensão, cartões e entradas':aba==='entradas'?'Salário, comissões e o que mais entrar':aba==='avisos'?'O que vence, o que atrasou e quem te deve':'Faturas e compras parceladas';
+  $('#novo').innerHTML=ic('plus')+(aba==='cartao'?'Nova compra':aba==='entradas'?'Nova entrada':'Nova conta');
+  renderFixas();renderSim();renderCartao();renderAlertas();renderJogo();renderGeral();renderEntradas();renderAvisos();
 }
 
 const GRUPOS=[['fixa','conta','contas'],['fin','financiamento','financiamentos'],['pensao','pensão','pensões'],['cartao','fatura','faturas'],['entrada','entrada','entradas']];
@@ -1028,11 +1089,11 @@ function pendencias(){
   const t=hoje(),out=[];
   for(let k=-3;k<=1;k++){const dt=new Date(t.getFullYear(),t.getMonth()+k,1),y=dt.getFullYear(),m=dt.getMonth(),ym=ymOf(y,m);
     for(const b of contas()){const s=status(b,y,m);if(!s||s.pago||!['atraso','hoje','perto'].includes(s.cls))continue;
-      out.push({id:b.id+ym,cls:s.cls,d:s.d,tit:(b.cat==='cartao'?'Fatura ':b.cat==='fin'?'Parcela ':'')+b.nome,v:valMes(b,ym),txt:s.txt});
+      out.push({id:b.id+ym,bid:b.id,ym,kind:b.tipo==='receber'?'receber':'conta',cls:s.cls,d:s.d,tit:(b.cat==='cartao'?'Fatura ':b.cat==='fin'?'Parcela ':'')+b.nome,v:valMes(b,ym),txt:s.txt});
       if(b.cat==='cartao'){const pes={};for(const x of terceirosDo(b.id,ym))if(!x.p.rec)pes[x.c.pessoa]=(pes[x.c.pessoa]||0)+x.p.v;
-        for(const[p,v]of Object.entries(pes))out.push({id:b.id+ym+p,cls:'perto',d:s.d,tit:'Cobrar '+p,v,txt:'antes da fatura '+b.nome})}}}
+        for(const[p,v]of Object.entries(pes))out.push({id:b.id+ym+p,kind:'cobrar',pessoa:p,cls:'perto',d:s.d,tit:'Cobrar '+p,v,txt:'antes da fatura '+b.nome})}}}
   for(const b of contas().filter(x=>x.cat==='pensao'))for(const x of smList()){if(x.desde<b.inicio)continue;const d=parseYmd(x.desde+'-01'),dd=dias(d,t);if(dd>45||dd<-30)continue;const an=smEm(addM(x.desde,-1));if(an.desde===x.desde)continue;
-    out.push({id:b.id+'sm'+x.desde,cls:'perto',d,tit:'Pensão '+b.nome,v:Math.round(b.pct*x.valor)/100,txt:(dd>0?'reajuste em ':'reajustada em ')+fmtYm1(x.desde)+' (salário mínimo '+brl(an.valor)+' → '+brl(x.valor)+(x.provisorio?', aguardando decreto':'')+')'})}
+    out.push({id:b.id+'sm'+x.desde,kind:'reajuste',cls:'perto',d,tit:'Pensão '+b.nome,v:Math.round(b.pct*x.valor)/100,txt:(dd>0?'reajuste em ':'reajustada em ')+fmtYm1(x.desde)+' (salário mínimo '+brl(an.valor)+' → '+brl(x.valor)+(x.provisorio?', aguardando decreto':'')+')'})}
   return out.sort((a,c)=>a.d-c.d);
 }
 function renderAlertas(){const p=pendencias();document.title=(p.length?'('+p.length+') ':'')+'Quitô'}
@@ -1485,14 +1546,17 @@ document.addEventListener('click',e=>{
   else if(ds.go){const r=document.getElementById('b-'+ds.go);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.add('hl');setTimeout(()=>r.classList.remove('hl'),1600)}}
   else if(ds.f){filtro=ds.f;$$('.tabs [data-f]').forEach(b=>b.setAttribute('aria-pressed',b===t));render()}
 });
-$('#novo').addEventListener('click',()=>aba==='cartao'?abrirCompra(null):abrirForm(null,'fixa'));
+$('#novo').addEventListener('click',()=>aba==='cartao'?abrirCompra(null):abrirForm(null,aba==='entradas'?'entrada':'fixa'));
+$('#avNotif').addEventListener('click',async()=>{try{const r=await Notification.requestPermission();if(r==='granted'){toast('Pronto. Este aparelho vai avisar das contas.');notificar()}}catch(e){}render()});
+$('#avAjustes').addEventListener('click',()=>$('#btnAjustes').click());
+$('#entOn').addEventListener('change',e=>{LS.set('mc-ent',e.target.checked);if(!e.target.checked&&aba==='entradas')location.hash='#geral';else render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharMenu()});
 $('#prev').addEventListener('click',()=>{view.m--;if(view.m<0){view.m=11;view.y--}render()});
 $('#next').addEventListener('click',()=>{view.m++;if(view.m>11){view.m=0;view.y++}render()});
 $('#hojeBtn').addEventListener('click',()=>{const t=hoje();view={y:t.getFullYear(),m:t.getMonth()};render()});
 
 function rota(){
-  const h=location.hash.slice(1);aba=VIEWS[h]?h:(h==='fin'||h==='fixas')?'contas':'geral';
+  const h=location.hash.slice(1);aba=VIEWS[h]&&(h!=='entradas'||entOn())?h:(h==='fin'||h==='fixas')?'contas':'geral';
   for(const v of Object.keys(VIEWS))$('#v-'+v).hidden=v!==aba;
   $$('.rail a.nv').forEach(a=>a.setAttribute('aria-current',a.dataset.v===aba?'page':'false'));
   fecharTudo();fecharMenu();render();window.scrollTo(0,0);
