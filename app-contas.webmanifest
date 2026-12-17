@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "Minhas contas",
-  "short_name": "Minhas contas",
+  "name": "Quitô",
+  "short_name": "Quitô",
   "lang": "pt-BR",
-  "start_url": "./",
+  "start_url": "app.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f1b33",
