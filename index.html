@@ -13,15 +13,16 @@
 }catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tudo Quitado · Suas contas do mês em dia</title>
-<meta name="description" content="Contas fixas, cartões, financiamentos e pensão num painel só. Marque o que pagou e veja na hora quanto ainda falta no mês. Teste grátis por 7 dias, e seus dados ficam no seu Google Drive.">
-<meta property="og:title" content="Tudo Quitado: suas contas do mês em dia">
-<meta property="og:description" content="Contas, cartões, financiamentos e objetivos num painel só. Teste grátis por 7 dias, e seus dados ficam no seu Google Drive.">
+<title>Tudo Quitado · Contas da casa, da família e dos filhos em dia</title>
+<meta name="description" content="Contas, cartões, filhos e a divisão da casa num painel só. Lembrete no celular antes de cada vencimento e a família toda no mesmo plano. 7 dias grátis, depois R$ 9,90 por mês.">
+<meta property="og:title" content="Tudo Quitado: você e sua família com as contas em dia">
+<meta property="og:description" content="Divida as contas da casa sem briga, saiba quanto custa cada filho e receba lembrete antes de cada vencimento. 7 dias grátis.">
 <meta property="og:image" content="https://tudoquitado.com.br/compartilhar.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Tudo Quitado">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://tudoquitado.com.br/">
+<link rel="canonical" href="https://tudoquitado.com.br/">
 <meta name="theme-color" content="#0a0f1e">
 <link rel="manifest" href="app-contas.webmanifest">
 <link rel="apple-touch-icon" href="icone-contas-180.png">
@@ -30,35 +31,42 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a0f1e;--bg2:#111a30;--ink:#eef2fb;--mute:#a3aec6;--line:#24304a;
+  --bg:#0a0f1e;--bg2:#111a30;--bg3:#18233f;--ink:#eef2fb;--mute:#a3aec6;--line:#24304a;
   --brand:#7591ff;--brand-ink:#0a0f1e;
-  --fixa:#a08bff;--cartao:#ff7cb2;--fin:#ff9157;--pensao:#2fd3ab;
+  --fixa:#a08bff;--cartao:#ff7cb2;--fin:#ff9157;--pensao:#2fd3ab;--warn:#ffc65c;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;background:var(--bg)}
+html{-webkit-text-size-adjust:100%;background:var(--bg);scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Manrope,system-ui,sans-serif;
   padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);overflow-x:clip}
 a{color:inherit}
 h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,sans-serif;margin:0;letter-spacing:-.03em}
 :focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:8px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.num{font-variant-numeric:tabular-nums}
 
 /* topo fixo */
 .top{position:fixed;inset:0 0 auto 0;z-index:20;padding:calc(12px + env(safe-area-inset-top)) 0 12px;
-  background:linear-gradient(var(--bg) 40%,transparent)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between}
-.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 23px/1 "Bricolage Grotesque",sans-serif}
+  background:linear-gradient(var(--bg) 45%,transparent)}
+.top .wrap{display:flex;align-items:center;gap:18px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap;font:800 23px/1 "Bricolage Grotesque",sans-serif;margin-right:auto}
 .marca svg{width:38px;height:38px}
+.top nav{display:flex;gap:22px;font:600 15px/1 Manrope,sans-serif}
+.top nav a{text-decoration:none;color:var(--mute)}.top nav a:hover{color:var(--ink)}
 .mini{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;
-  background:rgba(255,255,255,.08);font:700 14px/1 Manrope,sans-serif;text-decoration:none}
+  background:rgba(255,255,255,.08);font:700 14px/1 Manrope,sans-serif;text-decoration:none;white-space:nowrap}
+.mini.forte{background:var(--brand);color:var(--brand-ink)}
 
 /* botões */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;
-  font:700 16px/1 Manrope,sans-serif;text-decoration:none;transition:transform .15s}
+  font:700 16px/1 Manrope,sans-serif;text-decoration:none;transition:transform .15s;border:0;cursor:pointer}
 .btn-g{background:var(--brand);color:var(--brand-ink)}
 .btn-g:hover{transform:translateY(-1px)}
-.btn-g .gi{width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center}
-.btn-g .gi svg{width:15px;height:15px}
+.btn-o{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn-o:hover{box-shadow:inset 0 0 0 2px var(--mute)}
+.btn .gi{width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.btn .gi svg{width:15px;height:15px}
+.acoes{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 
 /* história com rolagem */
 .story{position:relative}
@@ -78,10 +86,7 @@ h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,sans-serif;margin:0;letter-sp
 .fim .logo{opacity:1;transform:none}
 .fim .logo .coin{animation:cai .8s .1s cubic-bezier(.3,1.5,.5,1) both}
 .fim .logo .sg{animation:enche .45s ease-out both}
-.fim .logo .s0{animation-delay:.55s}
-.fim .logo .s1{animation-delay:.75s}
-.fim .logo .s2{animation-delay:.95s}
-.fim .logo .s3{animation-delay:1.15s}
+.fim .logo .s0{animation-delay:.55s}.fim .logo .s1{animation-delay:.75s}.fim .logo .s2{animation-delay:.95s}.fim .logo .s3{animation-delay:1.15s}
 .logo .ck{stroke-dasharray:110}.fim .logo .ck{animation:risca .4s 1.45s ease-out both}
 .fim .logo .wal{transform-origin:232px 454px;animation:pula .35s 1.75s ease-out}
 @keyframes cai{from{transform:translateY(-150px);opacity:0}to{transform:none;opacity:1}}@keyframes enche{from{stroke-dasharray:0 600}}@keyframes risca{from{stroke-dashoffset:110}}@keyframes pula{50%{transform:scale(1.05,.95)}}
@@ -90,14 +95,14 @@ h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,sans-serif;margin:0;letter-sp
 .steps{position:relative;margin-top:-100vh;margin-top:-100svh}
 .step{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:110px 0 60px}
 .step .card{max-width:460px}
-.hero h1{font-size:clamp(52px,8.5vw,112px);line-height:.92;font-weight:800;letter-spacing:-.05em}
-.hero p{color:var(--mute);font-size:clamp(17px,1.6vw,20px);max-width:28em;margin:22px 0 30px}
-.hero .nota{font-size:14px;margin-top:14px;color:var(--mute)}
-.desce{display:flex;align-items:center;gap:10px;margin-top:40px;font-size:14px;color:var(--mute)}
+.hero h1{font-size:clamp(50px,8vw,104px);line-height:.92;font-weight:800;letter-spacing:-.05em}
+.hero p{color:var(--mute);font-size:clamp(17px,1.6vw,20px);max-width:28em;margin:26px 0 30px}
+.hero p b{color:var(--ink);font-weight:600}
+.hero .nota{font-size:14px;margin:14px 0 0}
+.desce{display:flex;align-items:center;gap:10px;margin-top:36px;font-size:14px;color:var(--mute)}
 .desce i{width:22px;height:34px;border:2px solid var(--mute);border-radius:12px;position:relative}
 .desce i::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--mute);animation:roda 1.6s infinite}
 @keyframes roda{60%{transform:translateY(9px);opacity:0}100%{opacity:0}}
-
 .tag{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:15px;margin-bottom:16px}
 .tag i{width:12px;height:12px;border-radius:50%}
 .step h2{font-size:clamp(36px,5vw,64px);line-height:.98;font-weight:800;margin-bottom:18px}
@@ -108,23 +113,99 @@ h1,h2,h3{font-family:"Bricolage Grotesque",Manrope,sans-serif;margin:0;letter-sp
 .item b{font-weight:700}
 .item span{color:var(--mute);font-size:13px;display:block}
 .item em{font-style:normal;font-weight:700;white-space:nowrap}
-.item .pago{color:var(--pensao)}
+.pago{color:var(--pensao)}
 .step .card{opacity:.25;transform:translateY(24px);transition:opacity .5s,transform .5s}
 .step.on .card{opacity:1;transform:none}
 .final h2{font-size:clamp(40px,6vw,80px);line-height:.95;letter-spacing:-.045em}
 
 /* resto da página */
 .solido{position:relative;z-index:2;background:var(--bg)}
-section.bloco{padding:96px 0}
-.tit{max-width:640px;margin-bottom:40px}
-.tit h2{font-size:clamp(32px,4.4vw,54px);line-height:1;font-weight:800}
-.tit p{color:var(--mute);margin:14px 0 0;font-size:18px}
-.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.grade div{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:26px}
+section.bloco{padding:104px 0}
+.tit{max-width:700px;margin-bottom:44px}
+.tit h2{font-size:clamp(34px,4.6vw,58px);line-height:1;font-weight:800}
+.tit p{color:var(--mute);margin:16px 0 0;font-size:19px;max-width:36em}
+.eyebrow{display:block;color:var(--brand);font-weight:700;font-size:15px;margin-bottom:14px}
+
+/* dores */
+.dores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.dor{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:26px 0;border-top:1px solid var(--line)}
+.dor q{font:700 clamp(21px,2.2vw,26px)/1.2 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;quotes:"“" "”"}
+.dor p{margin:0;color:var(--mute)}
+.dor p b{color:var(--ink);font-weight:600}
+
+/* blocos de recurso com tela de exemplo */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+.duo.inv .txt{order:2}
+.txt h2{font-size:clamp(36px,5vw,64px);line-height:.98;font-weight:800;letter-spacing:-.04em}
+.txt > p{color:var(--mute);font-size:19px;margin:18px 0 26px;max-width:32em}
+.lista{list-style:none;margin:0 0 30px;padding:0;display:grid;gap:14px}
+.lista li{display:grid;grid-template-columns:26px 1fr;gap:12px;color:var(--mute)}
+.lista li b{color:var(--ink);font-weight:600}
+.lista svg{width:22px;height:22px;color:var(--c,var(--brand));margin-top:2px}
+
+.ui{background:var(--bg2);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.ui-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.ui-h b{font-size:15px}.ui-h small{color:var(--mute);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--bg3);font-size:13px;font-weight:600;white-space:nowrap}
+.pess{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pess div{background:var(--bg3);border-radius:16px;padding:14px}
+.pess small{display:block;color:var(--mute);font-size:13px}
+.pess b{display:block;font:800 26px/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin-top:4px}
+.av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:12px;font-weight:800;color:var(--brand-ink);flex:none}
+.lin{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.lin:first-of-type{border-top:0}
+.lin > span{display:flex;align-items:center;gap:10px;min-width:0}.lin > span > span:not(.av){display:block}
+.lin small{color:var(--mute);font-size:13px;display:block}
+.lin em{font-style:normal;font-weight:700;white-space:nowrap}
+.acerto{margin-top:14px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--brand) 16%,transparent);display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+.acerto b{font:800 22px/1 "Bricolage Grotesque",sans-serif}
+.big{font:800 clamp(34px,4vw,44px)/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;margin:4px 0 2px}
+.sec-l{display:block;color:var(--mute);font-size:12px;font-weight:700;margin:16px 0 2px}
+.meter{height:8px;border-radius:99px;background:var(--bg3);overflow:hidden;margin:14px 0}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--brand)}
+.st4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st4 div{background:var(--bg3);border-radius:14px;padding:12px 14px}
+.st4 small{display:block;color:var(--mute);font-size:12px}.st4 b{font:700 20px/1.2 Manrope,sans-serif}
+.notif{display:flex;gap:12px;align-items:flex-start;background:rgba(238,242,251,.96);color:#0f1b33;border-radius:20px;padding:14px 16px;max-width:380px;box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
+.notif img{width:36px;height:36px;border-radius:9px;flex:none}
+.notif b{display:block;font-size:15px}.notif span{font-size:14px;color:#3b4763}
+.notif small{margin-left:auto;font-size:12px;color:#5a6580;white-space:nowrap}
+
+/* mais recursos */
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grade > div{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:26px}
 .grade h3{font-size:20px;margin-bottom:8px}
 .grade p{margin:0;color:var(--mute)}
-.grade svg{width:26px;height:26px;margin-bottom:16px;color:var(--brand)}
-.faq{max-width:760px}
+.grade svg{width:26px;height:26px;margin-bottom:16px;color:var(--c,var(--brand))}
+
+/* telas reais */
+.painel{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.fones{position:relative;height:560px}
+.fone{position:absolute;width:250px;aspect-ratio:390/844;border-radius:38px;border:9px solid #1f2a47;background:#000;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.fone img{width:100%;height:100%;object-fit:cover;display:block}
+.fone.f1{left:0;top:0;z-index:2}.fone.f2{left:200px;top:56px;transform:rotate(4deg)}
+
+/* preços */
+#assinar{background:radial-gradient(1100px 520px at 50% 0,rgba(117,145,255,.16),transparent 70%)}
+.planos{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;max-width:900px;margin:0 auto}
+.plano{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:28px;padding:30px;display:flex;flex-direction:column;gap:18px}
+.plano.dest{border:2px solid var(--brand);background:linear-gradient(180deg,rgba(117,145,255,.14),var(--bg2) 45%)}
+.selo{position:absolute;top:-14px;left:30px;background:var(--brand);color:var(--brand-ink);font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px}
+.plano h3{font-size:22px}
+.preco{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.preco b{font:800 clamp(46px,6vw,62px)/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.04em}
+.preco span{color:var(--mute);font-weight:600}
+.plano .sub{margin:-8px 0 0;color:var(--mute);font-size:15px}
+.plano .sub b{color:var(--pensao)}
+.plano .lista{margin:0}
+.plano .btn{width:100%}
+.garantia{max-width:900px;margin:26px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;color:var(--mute);font-size:15px}
+.garantia div{display:flex;gap:10px;align-items:flex-start}
+.garantia svg{width:20px;height:20px;flex:none;color:var(--pensao);margin-top:2px}
+.centro-t{text-align:center;margin-left:auto;margin-right:auto}
+
+/* dúvidas */
+.faq{max-width:780px}
 .faq details{border-top:1px solid var(--line)}
 .faq details:last-child{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font:700 18px/1.3 Manrope,sans-serif}
@@ -133,56 +214,51 @@ section.bloco{padding:96px 0}
 .faq details[open] summary::after{transform:rotate(225deg)}
 .faq details p{margin:0 0 20px;color:var(--mute);max-width:62ch}
 .cta{text-align:center;padding:110px 0 120px}
-.cta h2{font-size:clamp(42px,7vw,88px);line-height:.95;font-weight:800;letter-spacing:-.045em;margin-bottom:30px}
+.cta h2{font-size:clamp(42px,7vw,88px);line-height:.95;font-weight:800;letter-spacing:-.045em;margin-bottom:16px}
+.cta p{color:var(--mute);margin:0 0 30px;font-size:19px}
 footer{border-top:1px solid var(--line);padding:26px 0 calc(26px + env(safe-area-inset-bottom));font-size:14px;color:var(--mute)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
 footer nav{display:flex;gap:20px}footer a{text-decoration:none;font-weight:600}
-
-/* painel real */
-.painel{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-.fones{position:relative;height:560px}
-.fone{position:absolute;width:250px;aspect-ratio:390/844;border-radius:38px;border:9px solid #1f2a47;background:#000;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
-.fone img{width:100%;height:100%;object-fit:cover;display:block}
-.fone.f1{left:0;top:0;z-index:2}.fone.f2{left:200px;top:56px;transform:rotate(4deg)}
-.ptxt h2{font-size:clamp(34px,4.4vw,54px);line-height:1;font-weight:800;margin-bottom:12px}
-.pl{color:var(--mute);margin:0 0 28px}
-.feat{list-style:none;margin:0;padding:0;display:grid;gap:22px}
-.feat li{display:grid;grid-template-columns:44px 1fr;gap:16px;color:var(--mute)}
-.feat b{display:block;color:var(--ink);font-size:19px;margin-bottom:2px}
-.feat .fi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
-.feat .fi svg{width:22px;height:22px}
 .barfixa{display:none}
+
+@media (max-width:1020px){.top nav{display:none}}
 @media (max-width:899px){
-  .painel{grid-template-columns:1fr;gap:36px}
+  section.bloco{padding:80px 0}
+  .dores{grid-template-columns:1fr}
+  .duo,.painel{grid-template-columns:1fr;gap:36px}
+  .duo.inv .txt{order:0}
+  .grade{grid-template-columns:1fr}
+  .planos{grid-template-columns:1fr}
+  .garantia{grid-template-columns:1fr}
   .fones{height:440px;max-width:340px;width:100%;margin:0 auto}
   .fone{width:190px;border-radius:30px;border-width:7px}.fone.f2{left:auto;right:0;top:40px}
   .barfixa{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
     background:linear-gradient(transparent,var(--bg) 35%);transform:translateY(110%);transition:transform .3s}
   .barfixa.on{transform:none}
+  .barfixa .btn{width:100%}
 }
-/* computador: anéis à direita, texto à esquerda */
+@media (max-width:420px){.marca{font-size:20px}.marca svg{width:32px;height:32px}.top .wrap{gap:8px}.mini{padding:0 14px}.mini.sai{display:none}}
 @media (min-width:900px){
   .stage{justify-items:end;padding-right:max(4vw,calc((100vw - 1180px)/2 + 10px))}
   .palco{width:min(44vw,560px)}
   .exemplo{left:auto;right:max(4vw,calc((100vw - 1180px)/2 + 10px));width:min(44vw,560px)}
   .step .card{max-width:min(46vw,520px)}
 }
-/* celular: anéis em cima, cartão de texto embaixo */
 @media (max-width:899px){
   .stage{align-items:start;padding-top:calc(76px + env(safe-area-inset-top))}
   .palco{width:min(64vw,270px);transform-origin:50% 0}
   .step{align-items:flex-end;padding:0 0 calc(40px + env(safe-area-inset-bottom))}
   .step .card{background:rgba(17,26,48,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:24px;padding:24px 22px;width:100%}
   .step.hero .card,.step.final .card{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
-  .step.hero{align-items:flex-end}
   .step h2{font-size:clamp(28px,8vw,38px);margin-bottom:10px}
   .step p{font-size:16px;margin-bottom:16px}
   .tag{margin-bottom:10px}
-  .grade{grid-template-columns:1fr}
   .exemplo{display:none}
-  .btn{width:100%}
+  .hero .acoes .btn{width:100%}
+  .cta .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
   .palco,.step .card,.logo,.aneis,.centro{transition:none}
   .logo *{animation:none!important}
   .desce i::after{animation:none}
@@ -200,7 +276,9 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none;font-weight:600}
 <circle cx="340" cy="350" r="15" fill="#fff" stroke="#0f1b33" stroke-width="9"/></g></svg>
     Tudo Quitado
   </a>
-  <a class="mini" href="app.html?entrar">Entrar</a>
+  <nav aria-label="Seções"><a href="#familia">Família</a><a href="#filhos">Filhos</a><a href="#recursos">Recursos</a><a href="#assinar">Preços</a></nav>
+  <a class="mini sai" href="app.html?entrar">Entrar</a>
+  <a class="mini forte" href="#assinar">Assine agora</a>
 </div></header>
 
 <main>
@@ -231,16 +309,16 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none;font-weight:600}
   <div class="steps">
     <div class="step hero on" data-step="-1"><div class="wrap" style="width:100%"><div class="card">
       <h1>Seu mês,<br>quitado.</h1>
-      <p>Contas fixas, cartões, financiamentos e pensão num painel só. Role a página e veja um mês sendo pago.</p>
-      <a class="btn btn-g" href="app.html?entrar"><span class="gi"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.6 7.1l7.4 5.7c4.3-4 6.9-9.9 6.9-17.3z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg></span>Entrar com Google</a>
-      <p class="nota">7 dias grátis, depois R$ 9,90 por mês. Seus dados ficam no seu próprio Google Drive.</p>
-      <div class="desce"><i></i>Role para ver como funciona</div>
+      <p>Contas da casa, cartões, filhos e a divisão com quem mora com você, num painel só. <b>Lembrete no celular antes de cada vencimento</b> e a família inteira no mesmo plano.</p>
+      <div class="acoes"><a class="btn btn-g" href="#assinar">Começar 7 dias grátis</a><a class="btn btn-o" href="#dores">Ver como funciona</a></div>
+      <p class="nota">Depois, R$ 9,90 por mês. Sem senha de banco: seus dados ficam no seu Google Drive.</p>
+      <div class="desce"><i></i>Role e veja um mês sendo pago</div>
     </div></div></div>
 
     <div class="step" data-step="0"><div class="wrap" style="width:100%"><div class="card">
       <div class="tag"><i style="background:var(--fixa)"></i>Contas fixas</div>
       <h2>O que vence todo mês, num anel só.</h2>
-      <p>Aluguel, luz, internet, escola. Marcou como pago, o anel avança.</p>
+      <p>Aluguel, luz, internet, escola. Marcou como pago, o anel avança. IPVA e IPTU podem repetir todo ano.</p>
       <div class="item"><div><b>Luz</b><span>Valor muda todo mês: você confirma ao pagar</span></div><em class="pago">R$ 186 pago</em></div>
     </div></div></div>
 
@@ -260,9 +338,9 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none;font-weight:600}
 
     <div class="step" data-step="3"><div class="wrap" style="width:100%"><div class="card">
       <div class="tag"><i style="background:var(--pensao)"></i>Pensão</div>
-      <h2>Atrelada ao salário mínimo.</h2>
-      <p>Defina a porcentagem uma vez. Quando o mínimo muda, o valor se atualiza sozinho.</p>
-      <div class="item"><div><b>Pensão</b><span>30% do salário mínimo</span></div><em class="pago">pago</em></div>
+      <h2>Paga ou recebe? Acompanha o mínimo.</h2>
+      <p>Defina a porcentagem uma vez. Quando o salário mínimo muda, o valor se atualiza sozinho e entra no custo do filho.</p>
+      <div class="item"><div><b>Pensão do João</b><span>30% do salário mínimo</span></div><em class="pago">pago</em></div>
     </div></div></div>
 
     <div class="step final" data-step="4"><div class="wrap" style="width:100%"><div class="card">
@@ -273,59 +351,165 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none;font-weight:600}
 </div>
 
 <div class="solido">
-  <section class="bloco" id="painel"><div class="wrap painel">
+
+  <section class="bloco" id="dores"><div class="wrap">
+    <div class="tit"><span class="eyebrow">Feito para a vida real</span><h2>Se alguma dessas já aconteceu com você, o Tudo Quitado resolve.</h2></div>
+    <div class="dores">
+      <div class="dor"><q>Esqueci o boleto e paguei juros.</q><p>Você recebe <b>um aviso no celular às 9h</b>, um dia antes e no dia de cada vencimento, mesmo com o app fechado.</p></div>
+      <div class="dor"><q>Quem pagou a luz? Quanto eu te devo?</q><p>Defina quanto cada um paga. O Tudo Quitado anota <b>quem pagou o quê</b> e mostra quem deve quanto para quem.</p></div>
+      <div class="dor"><q>Quanto o nosso filho custa, afinal?</q><p>Escola, saúde, atividades e pensão de cada filho, <b>por mês e por ano</b>, num cartão só.</p></div>
+      <div class="dor"><q>Meu ganho muda todo dia.</q><p>Lance quanto entrou no dia e veja <b>quanto ainda precisa ganhar por dia</b> para fechar as contas do mês.</p></div>
+      <div class="dor"><q>A fatura veio maior do que eu esperava.</q><p>Cada compra cai na <b>fatura certa</b>, pelo dia de fechamento, inclusive o que você parcelou para alguém.</p></div>
+      <div class="dor"><q>IPVA, IPTU e matrícula sempre me pegam de surpresa.</q><p>Cadastre uma vez as contas que <b>repetem todo ano</b> e elas aparecem no mês certo, com aviso antes.</p></div>
+    </div>
+  </div></section>
+
+  <section class="bloco" id="familia" style="padding-top:0"><div class="wrap duo">
+    <div class="txt">
+      <span class="eyebrow">Plano família</span>
+      <h2>Você e sua família no mesmo plano.</h2>
+      <p>Chega de print no grupo e de discussão sobre quem pagou o quê. Cada um entra com o próprio celular, vê as mesmas contas e marca o que pagou.</p>
+      <ul class="lista">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Até 4 pessoas convidadas</b>, sem pagar nada a mais.</div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Divisão do jeito de vocês:</b> meio a meio, 60 e 40, ou cada conta de um.</div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Acerto no fim do mês:</b> o app mostra quem deve quanto para quem.</div></li>
+      </ul>
+      <a class="btn btn-g" href="#assinar">Começar com a minha família</a>
+    </div>
+    <div class="ui" aria-label="Exemplo da divisão de contas">
+      <div class="ui-h"><b>Contas da casa · dezembro</b><span class="pill"><span class="av" style="background:var(--fixa)">J</span><span class="av" style="background:var(--cartao);margin-left:-10px">A</span> 60% · 40%</span></div>
+      <div class="pess"><div><small>José paga</small><b class="num">R$ 2.430</b></div><div><small>Ana paga</small><b class="num">R$ 1.620</b></div></div>
+      <div class="lin"><span><span class="av" style="background:var(--fixa)">J</span><span>Aluguel<small>José pagou</small></span></span><em class="num">R$ 2.500</em></div>
+      <div class="lin"><span><span class="av" style="background:var(--cartao)">A</span><span>Mercado<small>Ana pagou</small></span></span><em class="num">R$ 1.100</em></div>
+      <div class="lin"><span><span class="av" style="background:var(--cartao)">A</span><span>Luz<small>Ana pagou</small></span></span><em class="num">R$ 230</em></div>
+      <div class="lin"><span><span class="av" style="background:var(--line);color:var(--ink)">?</span><span>Internet<small>Vence dia 20</small></span></span><em class="num">R$ 220</em></div>
+      <div class="acerto"><span>Ana deve para José</span><b class="num">R$ 202</b></div>
+    </div>
+  </div></section>
+
+  <section class="bloco" id="filhos" style="padding-top:0"><div class="wrap duo inv">
+    <div class="txt">
+      <span class="eyebrow">Filhos</span>
+      <h2>Controle os custos dos filhos.</h2>
+      <p>Saiba de verdade quanto cada filho custa, e se prepare para os gastos que só aparecem uma vez por ano.</p>
+      <ul class="lista">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Gastos com um toque:</b> mensalidade, transporte, plano de saúde, inglês, esporte, mesada.</div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Os gastos do ano no mês certo:</b> matrícula, material, uniforme, festa de aniversário, colônia de férias.</div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Pensão, paga ou recebida,</b> ligada ao filho e atualizada com o salário mínimo.</div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Divisão entre os pais</b> já calculada, filho por filho.</div></li>
+      </ul>
+      <a class="btn btn-g" href="#assinar">Quero controlar os gastos</a>
+    </div>
+    <div class="ui" aria-label="Exemplo do custo de um filho">
+      <div class="ui-h"><span><b>João</b> <small>· 7 anos</small></span><span class="pill">1 de 2 filhos</span></div>
+      <div class="big num">R$ 1.417 <small style="font:600 15px Manrope,sans-serif;color:var(--mute)">por mês</small></div>
+      <small style="color:var(--mute);font-size:14px">cerca de R$ 17.005 por ano, já descontando a pensão recebida</small>
+      <span class="sec-l">Todo mês</span>
+      <div class="lin"><span>Mensalidade escolar</span><em class="num">R$ 1.200</em></div>
+      <div class="lin"><span>Plano de saúde</span><em class="num">R$ 310</em></div>
+      <div class="lin"><span>Curso de inglês</span><em class="num">R$ 280</em></div>
+      <div class="lin"><span>Pensão<small>recebida</small></span><em class="num pago">− R$ 522,90</em></div>
+      <span class="sec-l">Uma vez por ano</span>
+      <div class="lin"><span>Matrícula<small>janeiro</small></span><em class="num">R$ 1.800</em></div>
+    </div>
+  </div></section>
+
+  <section class="bloco" id="renda" style="padding-top:0"><div class="wrap duo">
+    <div class="txt">
+      <span class="eyebrow">Ganho variável</span>
+      <h2>Ganha diferente todo dia?</h2>
+      <p>Motorista de app, taxista, vendedor, autônomo: lance o que entrou no dia e veja na hora se o mês vai fechar. Tem salário fixo? Cadastre uma vez e pronto.</p>
+      <a class="btn btn-o" href="#assinar">Testar 7 dias grátis</a>
+    </div>
+    <div class="ui" aria-label="Exemplo de ganhos variáveis">
+      <div class="ui-h"><b>Ganhos do dia a dia · dezembro</b></div>
+      <div class="st4"><div><small>Ganho no mês</small><b class="num">R$ 2.340</b></div><div><small>Média por dia</small><b class="num">R$ 195</b></div><div><small>Dias trabalhados</small><b class="num">12</b></div><div><small>Previsão do mês</small><b class="num">R$ 4.485</b></div></div>
+      <div class="meter"><i style="width:73%"></i></div>
+      <p style="margin:0;color:var(--mute)">Para pagar as contas de dezembro faltam <b style="color:var(--ink)">R$ 860</b>: cerca de <b style="color:var(--ink)">R$ 78 por dia</b> nos 11 dias de trabalho que restam.</p>
+    </div>
+  </div></section>
+
+  <section class="bloco" id="recursos" style="padding-top:0"><div class="wrap">
+    <div class="tit"><h2>E mais tudo o que a casa precisa.</h2></div>
+    <div class="grade">
+      <div style="--c:var(--warn)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><h3>Lembrete no celular</h3><p>Às 9h, um dia antes e no dia de cada vencimento. Sem depender do banco nem da agenda.</p></div>
+      <div style="--c:var(--pensao)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><h3>Objetivos</h3><p>Viagem, reserva, carro novo. Diga quanto e até quando, e veja quanto guardar por mês.</p></div>
+      <div style="--c:var(--fixa)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg><h3>Fechamento do mês</h3><p>No começo do mês, o resumo do anterior. Pagou tudo? Compartilhe a conquista.</p></div>
+      <div style="--c:var(--fin)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v5h5M6 3h8l5 5v13H6z"/></svg><h3>Financiamento por PDF</h3><p>Mande o arquivo do banco e todas as parcelas entram com o cronograma.</p></div>
+      <div style="--c:var(--cartao)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><h3>Quem te deve</h3><p>Emprestou o cartão? O app lembra cada parcela de terceiros e quem precisa te pagar.</p></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg><h3>Celular e computador</h3><p>Vira app no celular, funciona sem internet e fica igual em todos os aparelhos.</p></div>
+    </div>
+  </div></section>
+
+  <section class="bloco" id="painel" style="padding-top:0"><div class="wrap painel">
     <div class="fones" aria-hidden="true">
       <div class="fone f1"><img src="tela-visao-geral.jpg" alt="" width="390" height="844" loading="lazy"></div>
       <div class="fone f2"><img src="tela-objetivos.jpg" alt="" width="390" height="844" loading="lazy"></div>
     </div>
-    <div class="ptxt">
-      <h2>Tudo no seu celular. Sem planilha.</h2>
-      <p class="pl">Essas são telas de verdade do Tudo Quitado, com valores de exemplo.</p>
-      <ul class="feat">
-        <li><span class="fi" style="--c:var(--brand)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><div><b>Objetivos</b>Viagem, reserva, carro novo. Diga quanto e até quando, e o Tudo Quitado mostra quanto guardar por mês e por semana.</div></li>
-        <li><span class="fi" style="--c:var(--cartao)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div><b>Avisos</b>O que vence nos próximos dias, o que atrasou e quem precisa te pagar, num só lugar.</div></li>
-        <li><span class="fi" style="--c:var(--pensao)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><div><b>Entradas, se quiser</b>Lance salário e comissões para ver quanto sobra. Não quer? Deixe desligado e use só para as contas.</div></li>
-      </ul>
+    <div class="txt">
+      <span class="eyebrow">Seus dados ficam com você</span>
+      <h2>Sem senha de banco. Sem planilha.</h2>
+      <p>Você cadastra, você controla. Tudo fica numa planilha no <b style="color:var(--ink)">seu</b> Google Drive, e nem quem criou o Tudo Quitado consegue ver as suas contas.</p>
+      <div class="notif" role="img" aria-label="Exemplo de lembrete no celular: Luz vence amanhã, R$ 220"><img src="icone-contas-192.png" alt=""><div><b>Luz vence amanhã</b><span>Luz R$ 220,00 · Internet R$ 120,00</span></div><small>9:00</small></div>
+      <p style="font-size:15px;margin-top:18px">Telas reais do app, com valores de exemplo. Detalhes na <a href="privacidade.html" style="font-weight:700;color:var(--ink)">política de privacidade</a>.</p>
     </div>
   </div></section>
 
-  <section class="bloco" id="dados" style="padding-top:0"><div class="wrap">
-    <div class="tit"><h2>Seus dados ficam com você.</h2><p>Nem quem criou o Tudo Quitado consegue ver as suas contas.</p></div>
-    <div class="grade">
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4zM4 7l2-3h12l2 3"/></svg><h3>No seu Google Drive</h3><p>Tudo fica numa planilha sua. Uma cópia no aparelho deixa o painel rápido, até sem internet.</p></div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>Só a planilha do Tudo Quitado</h3><p>O resto do seu Drive fica fora de alcance. O Google confirma isso na tela de login.</p></div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18M6 10v7M10 10v7M14 10v7M18 10v7M3 20h18M12 3l9 5H3z"/></svg><h3>Sem senha de banco</h3><p>Nada de conectar conta bancária. Você cadastra, você controla.</p></div>
+  <section class="bloco" id="assinar"><div class="wrap">
+    <div class="tit centro-t" style="text-align:center"><span class="eyebrow">Assine agora</span><h2>Comece hoje. Os primeiros 7 dias são por nossa conta.</h2><p class="centro-t">Um plano só, com tudo incluído e a família junto.</p></div>
+    <div class="planos">
+      <div class="plano dest">
+        <span class="selo">Comece por aqui</span>
+        <h3>Plano mensal</h3>
+        <div class="preco"><b class="num">R$ 9,90</b><span>por mês</span></div>
+        <p class="sub"><b>7 dias grátis.</b> A primeira cobrança só no fim do teste.</p>
+        <ul class="lista">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div>Tudo incluído: contas, cartões, filhos, divisão e lembretes</div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div>Sua família junto: até 4 pessoas convidadas</div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div>Cancele quando quiser, sem multa</div></li>
+        </ul>
+        <a class="btn btn-g" href="app.html?entrar" data-plano="mensal">Começar com o mensal</a>
+      </div>
+      <div class="plano">
+        <h3>Plano anual</h3>
+        <div class="preco"><b class="num">R$ 79,90</b><span>por ano</span></div>
+        <p class="sub">Sai por <b>R$ 6,66 por mês</b>: quase 4 meses de graça.</p>
+        <ul class="lista">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div>Tudo do plano mensal</div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div>Também com 7 dias grátis</div></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div>Um pagamento só no ano</div></li>
+        </ul>
+        <a class="btn btn-o" href="app.html?entrar" data-plano="anual">Prefiro o anual</a>
+      </div>
     </div>
-    <p style="color:var(--mute);margin:24px 0 0;font-size:15px">Detalhes na <a href="privacidade.html" style="font-weight:700">política de privacidade</a>.</p>
-  </div></section>
-
-  <section class="bloco" id="app" style="padding-top:0"><div class="wrap">
-    <div class="tit"><h2>Vira app no celular.</h2><p>Sem loja e sem download pesado.</p></div>
-    <div class="grade" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-      <div><h3>iPhone</h3><p>No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</p></div>
-      <div><h3>Android</h3><p>No Chrome, abra o menu e toque em Instalar app.</p></div>
+    <div class="garantia">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg><span>A gente avisa antes da primeira cobrança.</span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Cancelou no teste? Não paga nada.</span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Pagamento seguro pelo Asaas. O cartão não fica com a gente.</span></div>
     </div>
   </div></section>
 
   <section class="bloco" id="duvidas" style="padding-top:0"><div class="wrap">
     <div class="tit"><h2>Dúvidas.</h2></div>
     <div class="faq">
-      <details><summary>Quanto custa?</summary><p><b>R$ 9,90 por mês</b> ou <b>R$ 79,90 por ano</b>, com tudo incluído: contas, cartões, financiamentos, objetivos, divisão de contas do casal e painel dividido. Os <b>primeiros 7 dias são grátis</b>: você cadastra o cartão ao começar e a primeira cobrança só acontece no fim do teste. A gente avisa antes, e você pode cancelar com um toque, sem pagar nada.</p></details>
+      <details><summary>Quanto custa?</summary><p><b>R$ 9,90 por mês</b> ou <b>R$ 79,90 por ano</b>, com tudo incluído. Os <b>primeiros 7 dias são grátis</b>: você cadastra o cartão ao começar e a primeira cobrança só acontece no fim do teste. A gente avisa antes, e você pode cancelar com um toque, sem pagar nada.</p></details>
+      <details><summary>Minha família precisa pagar também?</summary><p>Não. Em Ajustes, você convida até 4 pessoas pelo e-mail. Cada uma entra com a própria conta Google e usa o seu plano, sem pagar nada.</p></details>
+      <details><summary>Preciso dar a senha do banco?</summary><p>Não. O Tudo Quitado não se conecta ao seu banco. Você cadastra as contas, e elas ficam numa planilha no seu Google Drive.</p></details>
       <details><summary>Preciso ter conta Google?</summary><p>Sim, é ela que guarda a sua planilha. Serve qualquer conta Gmail.</p></details>
-      <details><summary>Funciona sem internet?</summary><p>Funciona. O que você marcar sem conexão fica no aparelho e sobe para a planilha quando a internet voltar.</p></details>
-      <details><summary>Dá para usar no celular e no computador?</summary><p>Dá. Entre com a mesma conta Google nos dois e as contas aparecem iguais.</p></details>
-      <details><summary>Por que às vezes pede para entrar de novo?</summary><p>Por segurança o Google renova o acesso a cada hora. Aparece um aviso e um toque resolve, sem perder nada.</p></details>
-      <details><summary>Como paro de usar?</summary><p>Em Ajustes, toque em Sair da conta Google. Para tirar o acesso de vez, remova o Tudo Quitado em myaccount.google.com/permissions. A planilha continua no seu Drive.</p></details>
+      <details><summary>Como funcionam os lembretes?</summary><p>Ative em Ajustes e receba um aviso no celular às 9h, um dia antes e no dia de cada vencimento, mesmo com o app fechado. No iPhone, adicione o app à Tela de Início antes.</p></details>
+      <details><summary>Funciona sem internet? E no computador?</summary><p>Funciona sem internet: o que você marcar sobe para a planilha quando a conexão voltar. E dá para usar no celular e no computador com a mesma conta, sempre igual.</p></details>
+      <details><summary>Como eu cancelo?</summary><p>Em Ajustes › Seu plano › Cancelar assinatura. Sem multa. Você continua usando até o fim do período pago, e suas contas continuam no seu Drive.</p></details>
     </div>
   </div></section>
 
   <div class="cta"><div class="wrap">
     <h2>Bora quitar<br>o mês?</h2>
-    <a class="btn btn-g" href="app.html?entrar" style="max-width:360px"><span class="gi"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.6 7.1l7.4 5.7c4.3-4 6.9-9.9 6.9-17.3z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg></span>Entrar com Google</a>
+    <p>7 dias grátis. Depois, R$ 9,90 por mês para a família toda.</p>
+    <a class="btn btn-g" href="#assinar" style="max-width:360px">Assine agora</a>
   </div></div>
 </div>
 </main>
-<div class="barfixa" id="barfixa" aria-hidden="true"><a class="btn btn-g" href="app.html?entrar" tabindex="-1">Testar 7 dias grátis</a></div>
+<div class="barfixa" id="barfixa" aria-hidden="true"><a class="btn btn-g" href="#assinar" tabindex="-1">Assine agora · 7 dias grátis</a></div>
 <footer><div class="wrap"><span>Tudo Quitado, feito no Rio de Janeiro</span><nav><a href="termos.html">Termos</a><a href="privacidade.html">Privacidade</a><a href="mailto:joseigorfartura@gmail.com">Contato</a></nav></div></footer>
 
 <script>
@@ -340,24 +524,19 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none;font-weight:600}
   function quadro(){
     pend=false;
     var vh=window.innerHeight,r=story.getBoundingClientRect();
-    // cada passo ocupa uma tela; o passo 0 começa depois do herói
-    var pos=(-r.top)/vh;            // 0 = topo do herói
-    var pago=0;
-    for(var i=0;i<4;i++){
-      var f=cl(pos-(i+0.5));        // anel i enche enquanto o passo i atravessa a tela
-      arcs[i].el.style.strokeDashoffset=arcs[i].c*(1-f);
-      pago+=VAL[i]*f;
-    }
+    var pos=(-r.top)/vh,pago=0;
+    for(var i=0;i<4;i++){var f=cl(pos-(i+0.5));arcs[i].el.style.strokeDashoffset=arcs[i].c*(1-f);pago+=VAL[i]*f}
     falta.textContent=fmt(TOT-pago);
-    var s=0.72+0.28*cl(pos/4.5);    // os anéis crescem ao longo da história
-    palco.style.setProperty('--s',s.toFixed(3));
+    palco.style.setProperty('--s',(0.72+0.28*cl(pos/4.5)).toFixed(3));
     palco.classList.toggle('fim',pos>=4.45);
     steps.forEach(function(st){var b=st.getBoundingClientRect();st.classList.toggle('on',b.top<vh*0.75&&b.bottom>vh*0.25)});
   }
-  var bar=document.getElementById('barfixa'),solido=document.querySelector('.solido'),cta=document.querySelector('.cta');
-  function barra(){var vh=innerHeight,a=solido.getBoundingClientRect().top<vh*0.6,c=cta.getBoundingClientRect().top<vh;var on=a&&!c;bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',on?'false':'true');bar.firstElementChild.tabIndex=on?0:-1}
+  var bar=document.getElementById('barfixa'),solido=document.querySelector('.solido'),ass=document.getElementById('assinar'),cta=document.querySelector('.cta');
+  function barra(){var vh=innerHeight,a=solido.getBoundingClientRect().top<vh*0.6,p=ass.getBoundingClientRect(),noPreco=p.top<vh&&p.bottom>0,c=cta.getBoundingClientRect().top<vh;var on=a&&!noPreco&&!c;bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',on?'false':'true');bar.firstElementChild.tabIndex=on?0:-1}
   function pede(){barra();if(!pend){pend=true;requestAnimationFrame(quadro)}}
   addEventListener('scroll',pede,{passive:true});addEventListener('resize',pede);quadro();barra();
+  // guarda o plano escolhido para o app abrir com ele
+  [].forEach.call(document.querySelectorAll('[data-plano]'),function(a){a.addEventListener('click',function(){try{localStorage.setItem('mc-plano-pref',JSON.stringify(a.dataset.plano))}catch(e){}})});
 })();
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
