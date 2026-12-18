@@ -815,7 +815,7 @@ label.chk{display:flex;width:auto;height:auto;min-height:40px;padding:0;border:0
   <div class="sec"><h3>Tema</h3><div class="seg" id="temaSeg"><button type="button" data-tema="auto" aria-pressed="true">Do aparelho</button><button type="button" data-tema="light" aria-pressed="false">Claro</button><button type="button" data-tema="dark" aria-pressed="false">Escuro</button></div></div>
   <div class="sec" id="secAreas"><h3>Anéis da tela inicial</h3><p>Escolha as áreas da sua vida. Cada uma vira um anel que enche conforme você paga.</p>
     <div class="ar4"><label style="--c:var(--tp-casa)"><input type="checkbox" data-area="casa"><i></i>Casa</label><label style="--c:var(--tp-pessoal)"><input type="checkbox" data-area="pessoal"><i></i>Pessoal</label><label style="--c:var(--tp-filhos)"><input type="checkbox" data-area="filhos"><i></i>Filhos</label><label style="--c:var(--tp-dividas)"><input type="checkbox" data-area="dividas"><i></i>Dívidas</label><label style="--c:var(--tp-cartoes)"><input type="checkbox" data-area="cartoes"><i></i>Cartões</label></div>
-    <p class="mute" style="font-size:var(--t-12)">Uma conta está na área errada? Abra a conta e escolha a área.</p></div>
+    <p class="mute" style="font-size:var(--t-12)">Uma conta está na área errada? Abra a conta e escolha a área. No plano família, o Pessoal é de cada um: só quem cadastrou vê, e não entra na divisão.</p></div>
   <div class="sec"><h3>Avisos</h3>
     <label style="max-width:260px">Avisar com antecedência de<select id="aviso"><option value="1">1 dia</option><option value="2">2 dias</option><option value="3">3 dias</option><option value="5">5 dias</option><option value="7">7 dias</option></select></label>
     <button id="notif" type="button">Ativar notificações do navegador</button>
@@ -990,7 +990,11 @@ let docs=[],store=null,editId=null,formCat='fixa',compraId=null,filtro='todas',a
 let sched=null,planilha=null,xlsxLib=null,pdfLib=null,compAlvo=null;const openCron=new Set();
 let view=(()=>{const t=hoje();return{y:t.getFullYear(),m:t.getMonth()}})();
 const vym=()=>ymOf(view.y,view.m);
-const contas=()=>docs.filter(d=>d.k!=='compra'&&d.k!=='meta'&&d.k!=='cfg'&&d.k!=='filho'&&d.k!=='gan');
+// Pessoal: cada pessoa do plano vê só as suas. Sem dono = de quem é a planilha.
+const meuId=()=>{const g=LS.get('mc-g',{});return g.email||'local'};
+const ehMeu=b=>b.dono?b.dono===meuId():!LS.get('mc-g',{}).dividido;
+const pessoalDeOutro=b=>b.area==='pessoal'&&!ehMeu(b);
+const contas=()=>docs.filter(d=>d.k!=='compra'&&d.k!=='meta'&&d.k!=='cfg'&&d.k!=='filho'&&d.k!=='gan'&&!pessoalDeOutro(d));
 const filhos=()=>docs.filter(d=>d.k==='filho').sort((a,b)=>String(a.nasc||'9').localeCompare(String(b.nasc||'9'))||a.nome.localeCompare(b.nome));
 const metas=()=>docs.filter(d=>d.k==='meta');
 const API='https://tudoquitado-api.joseigorfartura.workers.dev';
@@ -1248,7 +1252,7 @@ function renderDiv(){const c=casal();document.body.classList.toggle('com-div',!!
   const po=plusOff();$('#dvPlus').hidden=!po;$('#dvOn').disabled=po;const cf=cfgCasal();$('#dvOn').checked=!!(cf&&cf.on)&&!po;$('#dvCfg').hidden=!(cf&&cf.on);
   if(cf&&document.activeElement!==$('#dvN0'))$('#dvN0').value=cf.nomes?.[0]||'';if(cf&&document.activeElement!==$('#dvN1'))$('#dvN1').value=cf.nomes?.[1]||'';
   $$('#dvEu button').forEach(b=>{const i=+b.dataset.eu;b.textContent=(cf&&cf.nomes&&cf.nomes[i])||'Pessoa '+(i+1);b.setAttribute('aria-pressed',euIdx()===i)});
-  if(!c)return;const ym=vym(),it=contas().filter(b=>b.tipo==='pagar').map(b=>({b,s:status(b,view.y,view.m)})).filter(x=>x.s&&!x.s.antigo).sort((a,z)=>a.s.d-z.s.d);
+  if(!c)return;const ym=vym(),it=contas().filter(b=>b.tipo==='pagar'&&areaDe(b)!=='pessoal').map(b=>({b,s:status(b,view.y,view.m)})).filter(x=>x.s&&!x.s.antigo).sort((a,z)=>a.s.d-z.s.d);
   const parte=[0,0],pg=[0,0],dev=[0,0];let npg=0;
   const rows=it.map(({b,s})=>{const v=valMes(b,ym),p=pctA(b),a=Math.round(v*p)/100,o=Math.round((v-a)*100)/100;parte[0]+=a;parte[1]+=o;
     let pos='a pagar · vence '+fmtD(s.d),bt='';
@@ -1860,7 +1864,7 @@ $('#fm').addEventListener('submit',async e=>{
   if(card){if(fech>=1)b.fech=fech;else delete b.fech;delete b.variavel}else b.variavel=$('#fVar').checked;
   const d=parseYmd(data);
   if(!card&&$('#fRep').value==='ano')b.anual=true;else delete b.anual;
-  if(!card&&ftab!=='entrada'&&$('#fFil').value)b.filho=$('#fFil').value;else delete b.filho;{const ar=$('#fArea').value;if(!card&&ftab!=='entrada'&&ar)b.area=ar;else delete b.area}
+  if(!card&&ftab!=='entrada'&&$('#fFil').value)b.filho=$('#fFil').value;else delete b.filho;{const ar=$('#fArea').value;if(!card&&ftab!=='entrada'&&ar)b.area=ar;else delete b.area;if(b.area==='pessoal'){if(!b.dono&&LS.get('mc-g',{}).dividido)b.dono=meuId();delete b.div}}
   if(b.recorrente){b.dia=d.getDate();b.inicio=!b.anual&&old&&old.recorrente&&!old.anual&&old.inicio<data.slice(0,7)?old.inicio:data.slice(0,7);delete b.data}else{b.data=data;delete b.dia;delete b.inicio}
   if(b.tipo==='pagar')aplicaDiv(b,'f');fecharTudo();view={y:d.getFullYear(),m:d.getMonth()};await salvarComAgenda(old,b,old?'Atualizado.':card?'Cartão cadastrado. A fatura de cada mês vem das compras lançadas, ou digite o valor quando ela fechar.':ftab==='entrada'?'Entrada cadastrada.':'Conta cadastrada.');
 });
@@ -2056,7 +2060,7 @@ function faltaTxt(f){if(!f.l.length)return'todas as faturas do mês pagas';
 const confirmaValor=b=>b.cat==='cartao'||!!b.variavel;
 function abrirPagar(btn){
   const b=docs.find(x=>x.id===btn.dataset.pay),m=$('#menu');if(!b)return;const ym=btn.dataset.ym||vym(),v=valMes(b,ym),rec=b.tipo==='receber';
-  const cc=!rec&&casal(),qp=cc?quemPaga(b):0;
+  const cc=!rec&&areaDe(b)!=='pessoal'&&casal(),qp=cc?quemPaga(b):0;
   m.innerHTML=`<form class="pgf" data-pgf="${esc(b.id)}" data-ym="${ym}">${cc?`<div class="pgq"><span>Quem pagou ${esc(b.nome)}?</span><div class="seg" role="group" aria-label="Quem pagou">${cc.nomes.map((n,i)=>`<button type="button" data-pgpor="${i}" aria-pressed="${i===qp}">${esc(n)}</button>`).join('')}</div><input type="hidden" id="pgPor" value="${qp}"></div>`:''}<label>${rec?'Recebeu':'Pagou'} quanto${cc?'':' em '+esc(b.nome)}?<input id="pgV" inputmode="decimal" value="${num(v)}" autocomplete="off"></label>
     <small>Previsto: ${brl(v)}</small><div class="pgb"><button type="button" class="ghost sm" data-pgx="1">Cancelar</button><button type="submit" class="primary sm">${rec?'Recebi':'Paguei'}</button></div></form>`;
   m.dataset.for='pg'+b.id;m.hidden=false;const r=btn.getBoundingClientRect();
@@ -2204,7 +2208,7 @@ document.addEventListener('click',e=>{
   if(t.id==='sReg')confirmar(t,()=>registrarAntecipacao(t),'Confirmar antecipação?');
   else if(ds.pgx)fecharMenu();
   else if(ds.pay){const b=docs.find(x=>x.id===ds.pay),ym=ds.ym||vym(),[yy,mm]=ym.split('-').map(Number),st=b&&status(b,yy,mm-1);
-    if(b&&st&&!st.pago&&(confirmaValor(b)||(casal()&&b.tipo==='pagar')))abrirPagar(t);else marcar(ds.pay,t,ds.ym)}
+    if(b&&st&&!st.pago&&(confirmaValor(b)||(casal()&&b.tipo==='pagar'&&areaDe(b)!=='pessoal')))abrirPagar(t);else marcar(ds.pay,t,ds.ym)}
   else if(ds.gm){const[y,m]=ds.gm.split('-').map(Number);view={y,m:m-1};render()}
   else if(ds.ft)setTab(ds.ft);
   else if(ds.parc)receberParc([ds.parc],t);
@@ -2308,7 +2312,7 @@ function renderNovo(){
 function renderFamilia(){const c=casal(),cf=cfgCasal();$('#famSemDiv').hidden=!!c;
   const ps=c?c.nomes:[nomeEu()||'Você'],vag=Math.max(0,4-ps.length);
   $('#famPessoas').innerHTML=ps.map((n,i)=>`<span class="fp"><span class="fa" style="background:${i?'#0e8a55':'#2d5bff'}">${esc((n||'?').charAt(0).toUpperCase())}</span>${esc(n||'')}</span>`).join('')+Array.from({length:vag},()=>`<button type="button" class="fp conv" data-maisbt="btnAjustes"><span class="fa">${ic('plus')}</span>Convidar</button>`).join('');
-  $('#famTxt').textContent=c?'Quem está no plano usa o mesmo acesso, sem pagar a mais. Até 4 pessoas.':'Convide quem mora com você para usar o mesmo plano, sem pagar a mais.'}
+  $('#famTxt').textContent=c?'Quem está no plano usa o mesmo acesso, sem pagar a mais. Até 4 pessoas. O anel Pessoal é de cada um: só quem cadastrou vê, e fica fora da divisão.':'Convide quem mora com você para usar o mesmo plano, sem pagar a mais.'}
 function renderCredito(){$$('[data-crs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.crs===crSeg));$('#crCartoes').hidden=crSeg!=='cartoes';$('#crDividas').hidden=crSeg!=='dividas';
   const fs=fins(),cur=curYm();if(!fs.length){$('#crTot').innerHTML='<p class="mute" style="margin:0">Nenhum financiamento, empréstimo ou acordo cadastrado.</p><button type="button" class="primary" data-nova="fin" style="align-self:flex-start">'+ic('plus')+'Adicionar</button>';$('#crList').innerHTML='';return}
   const inf=fs.map(b=>({b,f:finInfo(b)})),falta=inf.reduce((a,x)=>a+x.f.falta,0),ult=inf.map(x=>x.f.ultimo).filter(Boolean).sort().pop();
