@@ -400,7 +400,7 @@ details summary{cursor:pointer;color:var(--ink-2);font-size:var(--t-13);margin-t
   </div>
   <div class="card">
     <div class="thead"><span></span><span>Conta</span><span>Venc.</span><span>Situação</span><span class="r">Valor</span><span></span></div>
-    <div id="grupos"><section class="grp" id="gr-casa" hidden><div class="gh"><span class="gring"></span><b>Casa</b><span class="gn" id="gn-casa"></span><span class="sp"></span><span class="gs num" id="gs-casa"></span></div><ul class="ls" id="g-casa"></ul></section><section class="grp" id="gr-pessoal" hidden><div class="gh"><span class="gring"></span><b>Pessoal</b><span class="gn" id="gn-pessoal"></span><span class="sp"></span><span class="gs num" id="gs-pessoal"></span></div><ul class="ls" id="g-pessoal"></ul></section><section class="grp" id="gr-filhos" hidden><div class="gh"><span class="gring"></span><b>Filhos</b><span class="gn" id="gn-filhos"></span><span class="sp"></span><span class="gs num" id="gs-filhos"></span></div><ul class="ls" id="g-filhos"></ul></section><section class="grp" id="gr-dividas" hidden><div class="gh"><span class="gring"></span><b>Dívidas</b><span class="gn" id="gn-dividas"></span><span class="sp"></span><span class="gs num" id="gs-dividas"></span></div><ul class="ls" id="g-dividas"></ul></section><section class="grp" id="gr-cartoes" hidden><div class="gh"><span class="gring"></span><b>Cartões</b><span class="gn" id="gn-cartoes"></span><span class="sp"></span><span class="gs num" id="gs-cartoes"></span></div><ul class="ls" id="g-cartoes"></ul></section><section class="grp" id="gr-entrada" hidden><div class="gh"><span class="gring"></span><b>Entradas</b><span class="gn" id="gn-entrada"></span><span class="sp"></span><span class="gs num" id="gs-entrada"></span></div><ul class="ls" id="g-entrada"></ul></section><ul class="ls" id="gVazio" hidden></ul></div>
+    <div id="grupos"><section class="grp" id="gr-casa" hidden><div class="gh" role="button" tabindex="0" aria-expanded="true" data-grp="casa"><span class="gch" aria-hidden="true"></span><span class="gring"></span><b>Casa</b><span class="gn" id="gn-casa"></span><span class="sp"></span><span class="gs num" id="gs-casa"></span><span class="gpp" id="gp-casa"></span></div><ul class="ls" id="g-casa"></ul></section><section class="grp" id="gr-pessoal" hidden><div class="gh" role="button" tabindex="0" aria-expanded="true" data-grp="pessoal"><span class="gch" aria-hidden="true"></span><span class="gring"></span><b>Pessoal</b><span class="gn" id="gn-pessoal"></span><span class="sp"></span><span class="gs num" id="gs-pessoal"></span><span class="gpp" id="gp-pessoal"></span></div><ul class="ls" id="g-pessoal"></ul></section><section class="grp" id="gr-filhos" hidden><div class="gh" role="button" tabindex="0" aria-expanded="true" data-grp="filhos"><span class="gch" aria-hidden="true"></span><span class="gring"></span><b>Filhos</b><span class="gn" id="gn-filhos"></span><span class="sp"></span><span class="gs num" id="gs-filhos"></span><span class="gpp" id="gp-filhos"></span></div><ul class="ls" id="g-filhos"></ul></section><section class="grp" id="gr-dividas" hidden><div class="gh" role="button" tabindex="0" aria-expanded="true" data-grp="dividas"><span class="gch" aria-hidden="true"></span><span class="gring"></span><b>Dívidas</b><span class="gn" id="gn-dividas"></span><span class="sp"></span><span class="gs num" id="gs-dividas"></span><span class="gpp" id="gp-dividas"></span></div><ul class="ls" id="g-dividas"></ul></section><section class="grp" id="gr-cartoes" hidden><div class="gh" role="button" tabindex="0" aria-expanded="true" data-grp="cartoes"><span class="gch" aria-hidden="true"></span><span class="gring"></span><b>Cartões</b><span class="gn" id="gn-cartoes"></span><span class="sp"></span><span class="gs num" id="gs-cartoes"></span><span class="gpp" id="gp-cartoes"></span></div><ul class="ls" id="g-cartoes"></ul></section><section class="grp" id="gr-entrada" hidden><div class="gh" role="button" tabindex="0" aria-expanded="true" data-grp="entrada"><span class="gch" aria-hidden="true"></span><span class="gring"></span><b>Entradas</b><span class="gn" id="gn-entrada"></span><span class="sp"></span><span class="gs num" id="gs-entrada"></span><span class="gpp" id="gp-entrada"></span></div><ul class="ls" id="g-entrada"></ul></section><ul class="ls" id="gVazio" hidden></ul></div>
   </div>
 </section>
 
@@ -1297,6 +1297,9 @@ function boasVindas(){const mot=travaMotivo(),velho=document.querySelector('.bvf
   setTimeout(()=>{const f=d.querySelector('[data-assinar]');if(f)f.focus()},50)}
 async function meCheck(){if(API.startsWith('__')||modo!=='google'||meCheck.f)return;const t=gToken();if(!t)return;meCheck.f=1;
   try{const r=await fetch(API+'/me',{headers:{Authorization:'Bearer '+t}});if(r.ok){LS.set('mc-me',await r.json());render()}else meCheck.f=0}catch(e){meCheck.f=0}}
+function toggleGrp(k){const fz=new Set(LS.get('mc-grp-fechados',[]));fz.has(k)?fz.delete(k):fz.add(k);LS.set('mc-grp-fechados',[...fz]);const sec=$('#gr-'+k);if(sec){const fe=fz.has(k);sec.classList.toggle('fechado',fe);sec.querySelector('.gh').setAttribute('aria-expanded',!fe)}}
+document.addEventListener('click',e=>{const h=e.target.closest('.gh[data-grp]');if(h)toggleGrp(h.dataset.grp)});
+document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.gh[data-grp]');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleGrp(h.dataset.grp)}});
 function abrirAdd(){fecharTudo();abrir('#fadd','#fadd [data-add]')}
 $('#navNovo').addEventListener('click',abrirAdd);
 $('#navMais').addEventListener('click',()=>{fecharTudo();abrir('#fmais','#fmais [data-fechar]')});
@@ -1627,6 +1630,8 @@ function renderFixas(){
     $('#gn-'+k).textContent=doG.length+' '+(doG.length===1?um:muitos);
     sec.style.setProperty('--c','var(--tp-'+k+')');sec.querySelector('.gring').innerHTML=anelSvg(tot?(tot-fal)/tot:0,'var(--tp-'+k+')',22,4);
     $('#gs-'+k).innerHTML=brl(tot)+' · '+(fal>0.004?(rec?'falta receber ':'falta ')+'<em>'+brl(fal)+'</em>':(rec?'tudo recebido':'tudo pago'));
+    {const fz=LS.get('mc-grp-fechados',[]),fe=fz.includes(k);sec.classList.toggle('fechado',fe);sec.querySelector('.gh').setAttribute('aria-expanded',!fe);
+      const cc=casal(),gp=$('#gp-'+k);if(gp){if(k==='pessoal')gp.textContent='só '+(nomeEu()||'você');else if(cc&&k!=='entrada'){const pt=[0,0];doG.forEach(x=>{const v=valMes(x.b,ym),a=Math.round(v*pctA(x.b))/100;pt[0]+=a;pt[1]+=v-a});gp.innerHTML=cc.nomes.map((n,i)=>`<span><i style="background:${i?'#0e8a55':'#2d5bff'}"></i>${esc(n)} <b class="num">${brl(pt[i])}</b></span>`).join('')}else gp.textContent=''}}
     linhas('#g-'+k,'',vis)}
   const vz=$('#gVazio');vz.hidden=algum;
   vz.innerHTML=algum?'':`<li class="empty">${!fx.length?'Nenhuma conta ainda.<br><button class="primary sm" data-nova="conta">'+ic('plus')+'Nova conta</button>':'Nada neste filtro.'}</li>`;
@@ -1653,6 +1658,11 @@ function linhas(sel,vazio,itens){
     if(card){const tv=terceirosDo(b.id,ym).reduce((a,x)=>a+x.p.v,0),nl=comprasDo(b.id,ym).length;
       let q=(b.valores&&b.valores[ym]!=null?'':nl?nl+(nl>1?' lançamentos':' lançamento'):'sem lançamentos')+(tv?(nl&&!(b.valores&&b.valores[ym]!=null)?' · ':'')+brl(tv)+' de terceiros':'');if(b.fech){const f='fecha dia '+b.fech;q=q?f+' · '+q:f}meta+=q?' · '+q:'';curto=q}
     if(!fin&&!pen&&!card)curto=b.anual?'Todo ano':b.recorrente?'':'Só neste mês';
+    {const cc=casal();if(!rec&&!curta&&(cc||areaDe(b)==='pessoal')){const v=valMes(b,ym);let h;
+      if(areaDe(b)==='pessoal')h=`<div class="dvc"><span><i style="background:var(--tp-pessoal)"></i>${esc(nomeEu()||'Você')}</span><b class="num">${brl(v)}</b><small>conta pessoal, fora da divisão</small></div>`;
+      else{const pp=pctA(b),a=Math.round(v*pp)/100,o=Math.round((v-a)*100)/100,pg=b.pagos&&b.pagos[ym],por=pg?porDe(b,pg):null;
+        h=[0,1].map(i=>`<div class="dvc"><span><i style="background:${i?'#0e8a55':'#2d5bff'}"></i>${esc(cc.nomes[i])}</span><b class="num">${brl(i?o:a)}</b><small>${i?100-pp:pp}% da conta${por===i?' · pagou '+brl(v):''}</small></div>`).join('')}
+      extra=`<div class="dvcs">${h}</div>`+extra}}
     if(fl)curto=(curto?curto+' · ':'')+esc(fl.nome);
     const p=b.pagos&&b.pagos[ym],ch=p&&compHref(p.comp);
     if(ch){const l=' · <a href="'+esc(ch)+'" target="_blank" rel="noopener">comprovante</a>';meta+=l;curto+=(curto?'':'')+l.slice(curto?0:3)}
@@ -2679,6 +2689,16 @@ button{border-radius:999px}.icon{border-radius:50%}
 .crd .crh,.crd .crf{display:flex;justify-content:space-between;gap:12px}.crd .crh b{font-size:16px}.crd .crf{font-size:13px;color:var(--mute)}.crd .crf b{color:var(--ink)}.crd .ok{color:var(--pos);font-weight:700}
 .crd .bar{height:10px;border-radius:99px;background:var(--surface-3);overflow:hidden;padding:0}.crd .bar i{display:block;height:100%;border-radius:99px;background:var(--tp-dividas)}
 .rings.r5 .rc b{font-size:28px}
+.c1 details.det>summary small:before{content:none!important}
+.c1 details.det>summary b::after{content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg);margin:0 0 3px 9px;transition:transform .2s}
+.c1 details.det[open]>summary b::after{transform:rotate(-135deg);margin-bottom:0}
+.gh[data-grp]{cursor:pointer;user-select:none}.gh[data-grp]:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.gch{width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 3px 2px;transition:transform .2s;flex:none}
+.grp.fechado .gch{transform:rotate(-45deg);margin-bottom:0}.grp.fechado .ls{display:none}
+.gpp{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);padding-left:22px}.gpp span{display:inline-flex;align-items:center;gap:6px}.gpp i,.dvc i{width:8px;height:8px;border-radius:50%;display:inline-block}.gpp b{color:var(--ink-2);font-weight:600}
+.gpp:empty{display:none}
+.dvcs{display:grid;gap:6px;margin:4px 0 8px;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+.dvc{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;font-size:13px}.dvc span{display:inline-flex;align-items:center;gap:8px;font-weight:600}.dvc b{text-align:right}.dvc small{grid-column:1/-1;color:var(--mute);font-size:12px;padding-left:16px}
 </style>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>

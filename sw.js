@@ -1,4 +1,4 @@
-const V='tudoquitado-v26',CORE=['./','index.html','app.html','privacidade.html','app-contas.webmanifest','icone-quito-180.png','icone-quito-192.png','icone-quito-512.png'];
+const V='tudoquitado-v27',CORE=['./','index.html','app.html','privacidade.html','app-contas.webmanifest','icone-quito-180.png','icone-quito-192.png','icone-quito-512.png'];
 const chave=u=>{const n=new URL(u).pathname.split('/').pop();return n||'index.html'};
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
