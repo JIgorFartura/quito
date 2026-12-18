@@ -23,7 +23,7 @@
 --ink:#0f1b33;--ink-2:#3b4763;--mute:#5a6580;--inverse:#0f1b33;--inverse-ink:#eef2f9;
 --brand:#2d5bff;--brand-2:#2249e0;--brand-ink:#ffffff;--chart-on:#0f1b33;--chart-off:#dbe1ec;
 --pos:#16855a;--warn:#a86400;--neg:#d23a3a;--neu:#8a93a8;
---tp-fixa:#6a4ce2;--tp-pensao:#00b894;--tp-fin:#f47230;--tp-cartao:#e24d8b;--tp-entrada:#8a93a8;--tp-casa:#2d5bff;--tp-filhos:#d9480f;--tp-dividas:#7c3aed;--tp-cartoes:#0e7490;
+--tp-fixa:#6a4ce2;--tp-pensao:#00b894;--tp-fin:#f47230;--tp-cartao:#e24d8b;--tp-entrada:#8a93a8;--tp-casa:#2d5bff;--tp-pessoal:#2b8a3e;--tp-filhos:#d9480f;--tp-dividas:#7c3aed;--tp-cartoes:#0e7490;
 --e1:0 1px 2px rgba(15,27,51,.04),0 6px 20px rgba(15,27,51,.05);
 --e2:0 2px 4px rgba(15,27,51,.05),0 18px 40px rgba(15,27,51,.10);
 --e3:0 4px 10px rgba(15,27,51,.08),0 28px 64px rgba(15,27,51,.18);
@@ -35,7 +35,7 @@
 --ink:#eef2ff;--ink-2:#b9c3dc;--mute:#8f9ab6;--inverse:#eef2ff;--inverse-ink:#0f1b33;
 --brand:#7591ff;--brand-2:#8ea5ff;--brand-ink:#06102b;--chart-on:#eef2ff;--chart-off:#25304c;
 --pos:#4cc38a;--warn:#f0b450;--neg:#ff6b6b;--neu:#8f9ab6;
---tp-fixa:#9887ef;--tp-pensao:#00a888;--tp-fin:#e76624;--tp-cartao:#d94a9a;--tp-entrada:#8f9ab6;--tp-casa:#6f8bff;--tp-filhos:#ff8a57;--tp-dividas:#a78bfa;--tp-cartoes:#3cc7e0;
+--tp-fixa:#9887ef;--tp-pensao:#00a888;--tp-fin:#e76624;--tp-cartao:#d94a9a;--tp-entrada:#8f9ab6;--tp-casa:#6f8bff;--tp-pessoal:#69db7c;--tp-filhos:#ff8a57;--tp-dividas:#a78bfa;--tp-cartoes:#3cc7e0;
 --e1:0 1px 0 rgba(255,255,255,.03) inset,0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.25);
 --e2:0 1px 0 rgba(255,255,255,.05) inset,0 2px 6px rgba(0,0,0,.45),0 20px 44px rgba(0,0,0,.4);
 --e3:0 1px 0 rgba(255,255,255,.05) inset,0 8px 16px rgba(0,0,0,.5),0 32px 72px rgba(0,0,0,.55);
@@ -45,7 +45,7 @@
 --ink:#eef2ff;--ink-2:#b9c3dc;--mute:#8f9ab6;--inverse:#eef2ff;--inverse-ink:#0f1b33;
 --brand:#7591ff;--brand-2:#8ea5ff;--brand-ink:#06102b;--chart-on:#eef2ff;--chart-off:#25304c;
 --pos:#4cc38a;--warn:#f0b450;--neg:#ff6b6b;--neu:#8f9ab6;
---tp-fixa:#9887ef;--tp-pensao:#00a888;--tp-fin:#e76624;--tp-cartao:#d94a9a;--tp-entrada:#8f9ab6;--tp-casa:#6f8bff;--tp-filhos:#ff8a57;--tp-dividas:#a78bfa;--tp-cartoes:#3cc7e0;
+--tp-fixa:#9887ef;--tp-pensao:#00a888;--tp-fin:#e76624;--tp-cartao:#d94a9a;--tp-entrada:#8f9ab6;--tp-casa:#6f8bff;--tp-pessoal:#69db7c;--tp-filhos:#ff8a57;--tp-dividas:#a78bfa;--tp-cartoes:#3cc7e0;
 --e1:0 1px 0 rgba(255,255,255,.03) inset,0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.25);
 --e2:0 1px 0 rgba(255,255,255,.05) inset,0 2px 6px rgba(0,0,0,.45),0 20px 44px rgba(0,0,0,.4);
 --e3:0 1px 0 rgba(255,255,255,.05) inset,0 8px 16px rgba(0,0,0,.5),0 32px 72px rgba(0,0,0,.55);
@@ -695,7 +695,7 @@ label.chk{display:flex;width:auto;height:auto;min-height:40px;padding:0;border:0
     <label><span id="lData">Vencimento</span><input id="fData" type="date"></label>
     <label id="wRec">Repete<select id="fRep"><option value="mes">Todo mês</option><option value="ano">Todo ano</option><option value="uma">Só uma vez</option></select></label>
     <label id="wFil" hidden>É de um filho?<select id="fFil"></select></label>
-    <label id="wArea">Anel da tela inicial<select id="fArea"><option value="">Automático</option><option value="casa">Casa</option><option value="filhos">Filhos</option><option value="dividas">Dívidas</option><option value="cartoes">Cartões</option></select></label>
+    <label id="wArea">Anel da tela inicial<select id="fArea"><option value="">Automático</option><option value="casa">Casa</option><option value="pessoal">Pessoal</option><option value="filhos">Filhos</option><option value="dividas">Dívidas</option><option value="cartoes">Cartões</option></select></label>
     <label class="chk w" id="wTipo"><input type="checkbox" id="fRecb"> É um valor que vou receber</label>
     <label class="chk w" id="wVar"><input type="checkbox" id="fVar"> O valor muda todo mês (confirmar quanto paguei)</label>
     <label id="wFech" hidden>Dia de fechamento da fatura<input id="fFech" type="number" min="1" max="31" placeholder="Ex.: 10"></label>
@@ -814,7 +814,7 @@ label.chk{display:flex;width:auto;height:auto;min-height:40px;padding:0;border:0
   <div class="dh"><h2>Ajustes</h2><button type="button" class="ghost icon sm" data-fechar="1" aria-label="Fechar"><i data-ic="x"></i></button></div>
   <div class="sec"><h3>Tema</h3><div class="seg" id="temaSeg"><button type="button" data-tema="auto" aria-pressed="true">Do aparelho</button><button type="button" data-tema="light" aria-pressed="false">Claro</button><button type="button" data-tema="dark" aria-pressed="false">Escuro</button></div></div>
   <div class="sec" id="secAreas"><h3>Anéis da tela inicial</h3><p>Escolha as áreas da sua vida. Cada uma vira um anel que enche conforme você paga.</p>
-    <div class="ar4"><label style="--c:var(--tp-casa)"><input type="checkbox" data-area="casa"><i></i>Casa</label><label style="--c:var(--tp-filhos)"><input type="checkbox" data-area="filhos"><i></i>Filhos</label><label style="--c:var(--tp-dividas)"><input type="checkbox" data-area="dividas"><i></i>Dívidas</label><label style="--c:var(--tp-cartoes)"><input type="checkbox" data-area="cartoes"><i></i>Cartões</label></div>
+    <div class="ar4"><label style="--c:var(--tp-casa)"><input type="checkbox" data-area="casa"><i></i>Casa</label><label style="--c:var(--tp-pessoal)"><input type="checkbox" data-area="pessoal"><i></i>Pessoal</label><label style="--c:var(--tp-filhos)"><input type="checkbox" data-area="filhos"><i></i>Filhos</label><label style="--c:var(--tp-dividas)"><input type="checkbox" data-area="dividas"><i></i>Dívidas</label><label style="--c:var(--tp-cartoes)"><input type="checkbox" data-area="cartoes"><i></i>Cartões</label></div>
     <p class="mute" style="font-size:var(--t-12)">Uma conta está na área errada? Abra a conta e escolha a área.</p></div>
   <div class="sec"><h3>Avisos</h3>
     <label style="max-width:260px">Avisar com antecedência de<select id="aviso"><option value="1">1 dia</option><option value="2">2 dias</option><option value="3">3 dias</option><option value="5">5 dias</option><option value="7">7 dias</option></select></label>
@@ -1065,12 +1065,12 @@ function ringSvg(pct,cor,label,sub,size){const S=size||120,r=S/2-10,c=2*Math.PI*
   return`<circle cx="${S/2}" cy="${S/2}" r="${r}" fill="none" style="stroke:var(--surface-3)" stroke-width="12"/><circle cx="${S/2}" cy="${S/2}" r="${r}" fill="none" stroke="${cor}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 ${S/2} ${S/2})" style="transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)"/><text x="${S/2}" y="${S/2+(sub?2:7)}" text-anchor="middle" fill="#f3f3f4" font-size="${S/5}" font-weight="800" font-family="Manrope">${label}</text>${sub?`<text x="${S/2}" y="${S/2+S/7+4}" text-anchor="middle" fill="#7e7e86" font-size="${S/11}" font-weight="600" font-family="Manrope">${sub}</text>`:''}`}
 let gmodo='mes';
 const TIPOS=[['fixa','Contas fixas'],['fin','Financiamentos'],['pensao','Pensão'],['cartao','Cartões']];
-const AREAS=[['casa','Casa'],['filhos','Filhos'],['dividas','Dívidas'],['cartoes','Cartões']];
+const AREAS=[['casa','Casa'],['pessoal','Pessoal'],['filhos','Filhos'],['dividas','Dívidas'],['cartoes','Cartões']];
 const semAc=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // área de cada conta: escolha da pessoa > financiamento/cartão/pensão > ligada a um filho ou com o nome dele > casa
 function areaDe(b){if(b.area&&AREAS.some(a=>a[0]===b.area))return b.area;if(b.cat==='fin')return'dividas';if(b.cat==='cartao')return'cartoes';if(b.cat==='pensao'||b.filho)return'filhos';
   const n=' '+semAc(b.nome).replace(/[^a-z0-9]+/g,' ')+' ';if(filhos().some(f=>{const pn=semAc(f.nome).split(/\s+/)[0];return pn.length>=3&&n.includes(' '+pn+' ')}))return'filhos';return'casa'}
-const areasOn=()=>{const c=docs.find(d=>d.id==='cfg-areas');return c&&c.on?c.on:{casa:true,filhos:true,dividas:true,cartoes:true}};
+const areasOn=()=>{const c=docs.find(d=>d.id==='cfg-areas');const on=c&&c.on?c.on:{};const o={};AREAS.forEach(([k])=>o[k]=on[k]!==false);return o};
 let gFoco=null,gPulso=null;
 const tipoDe=b=>b.cat==='fin'||b.cat==='pensao'||b.cat==='cartao'?b.cat:'fixa';
 const pct=q=>Math.round(Math.max(0,Math.min(1,q))*100)+'%';
@@ -1079,8 +1079,8 @@ function anelSvg(q,cor,S,sw){const r=(S-sw)/2,C=2*Math.PI*r,o=C*(1-Math.max(0,Ma
   return`<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" aria-hidden="true" style="--c:${cor}"><circle class="tr" cx="${S/2}" cy="${S/2}" r="${r}" stroke-width="${sw}"/><circle class="pr" cx="${S/2}" cy="${S/2}" r="${r}" stroke-width="${sw}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(q>0&&o>C-sw?C-sw:o).toFixed(2)}"${q<=0?' style="opacity:0"':''}/></svg>`}
 // anéis do mês: um por tipo de conta, de fora para dentro
 function renderAneis(ds,totQ){
-  const box=$('#gRings'),S=240,sw=16,gap=6,key=ds.map(d=>d.k).join();
-  if(box.dataset.k!==key){box.dataset.k=key;
+  const box=$('#gRings'),S=240,sw=ds.length>4?12:16,gap=ds.length>4?4:6,key=ds.map(d=>d.k).join();
+  box.classList.toggle('r5',ds.length>4);if(box.dataset.k!==key){box.dataset.k=key;
     box.innerHTML=`<svg viewBox="0 0 ${S} ${S}">${ds.map((d,i)=>{const r=S/2-sw/2-2-i*(sw+gap),C=2*Math.PI*r;
       return`<g data-rk="${d.k}" style="--c:var(--tp-${d.k})"><circle class="tr" cx="${S/2}" cy="${S/2}" r="${r}" stroke-width="${sw}"/><circle class="pr" cx="${S/2}" cy="${S/2}" r="${r}" stroke-width="${sw}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${C.toFixed(2)}" data-c="${C.toFixed(2)}"/></g>`}).join('')}</svg>
       <div class="rc"><b class="num" id="rcV"></b><small id="rcL"></small></div><button type="button" class="rcb" id="rcBtn" hidden aria-label="Mostrar todos os anéis"></button>`;
@@ -1368,7 +1368,7 @@ async function compartilharMes(Y,M){if(Y==null){Y=view.y;M=view.m}const it=conta
   x.fillStyle='#eef2fb';x.font='700 54px "Bricolage Grotesque",sans-serif';x.fillText('Tudo Quitado',196,146);
   const ymR=ymOf(Y,M),totR=it.reduce((a,o)=>a+valMes(o.b,ymR),0),pagR=it.filter(o=>o.s.pago).reduce((a,o)=>a+valMes(o.b,ymR),0),qR=totR?pagR/totR:0,feito=qR>=0.9999,np=it.filter(o=>o.s.pago).length;
   x.font='700 132px "Bricolage Grotesque",sans-serif';const mN=MESES[M].charAt(0).toUpperCase()+MESES[M].slice(1);x.fillText(feito?mN:mN+':',80,360);x.fillText(feito?'quitado.':Math.round(qR*100)+'% pago.',80,490);
-  const aon=areasOn(),COR={casa:'#6f8bff',filhos:'#ff8a57',dividas:'#a78bfa',cartoes:'#3cc7e0'};
+  const aon=areasOn(),COR={casa:'#6f8bff',pessoal:'#69db7c',filhos:'#ff8a57',dividas:'#a78bfa',cartoes:'#3cc7e0'};
   const tipos=AREAS.filter(([k])=>aon[k]).map(([k,n])=>{const xs=it.filter(o=>areaDe(o.b)===k),t=xs.reduce((a,o)=>a+valMes(o.b,ymR),0),pg=xs.filter(o=>o.s.pago).reduce((a,o)=>a+valMes(o.b,ymR),0);return{k,n,q:t?pg/t:0,c:xs.length}}).filter(d=>d.c),cx=W/2,cy=860,sw=44;
   tipos.forEach((d,i)=>{const r=250-i*(sw+16);if(r<60)return;const cor=COR[d.k]||'#7591ff';
     x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.strokeStyle=cor;x.globalAlpha=.2;x.lineWidth=sw;x.stroke();x.globalAlpha=1;
@@ -2674,6 +2674,7 @@ button{border-radius:999px}.icon{border-radius:50%}
 .crd{display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:left;border:0;min-height:0;cursor:pointer;font-weight:400}
 .crd .crh,.crd .crf{display:flex;justify-content:space-between;gap:12px}.crd .crh b{font-size:16px}.crd .crf{font-size:13px;color:var(--mute)}.crd .crf b{color:var(--ink)}.crd .ok{color:var(--pos);font-weight:700}
 .crd .bar{height:10px;border-radius:99px;background:var(--surface-3);overflow:hidden;padding:0}.crd .bar i{display:block;height:100%;border-radius:99px;background:var(--tp-dividas)}
+.rings.r5 .rc b{font-size:28px}
 </style>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
