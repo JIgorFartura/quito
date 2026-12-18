@@ -234,6 +234,11 @@ body.travado{overflow:hidden}.bvacts button{flex:1;min-height:46px}
     <div class="chips" id="onbChips"></div>
     <div class="acts" style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="primary" id="onbIr" disabled>Continuar</button><button type="button" class="sm ghost" data-nova="fin">Tenho financiamento</button></div>
   </article>
+  <article class="tile onb" id="fech" hidden>
+    <header><h2 id="fcTit"></h2><button type="button" class="icon ghost sm" id="fcFechar" aria-label="Fechar"><i data-ic="x"></i></button></header>
+    <p class="mute" id="fcTxt" style="margin:0"></p>
+    <div class="acts" style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="primary" id="fcShare" hidden>Compartilhar</button><button type="button" class="sm" id="fcVer" hidden>Ver o mês</button></div>
+  </article>
   <article class="tile t-pay">
     <div class="rings" id="gRings" role="img" aria-label="Quanto já foi pago de cada tipo de conta"></div>
     <div class="pinfo">
@@ -705,6 +710,8 @@ label.chk{display:flex;width:auto;height:auto;min-height:40px;padding:0;border:0
     <div class="acts" id="plAss" hidden style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="sm primary" data-assinar="mensal" id="plMen">Assinar por R$ 9,90 por mês</button><button type="button" class="sm" data-assinar="anual" id="plAnu">R$ 79,90 por ano</button></div>
     <div class="acts" id="plCanc" hidden style="margin-top:8px"><button type="button" class="sm ghost" id="plCancBt">Cancelar assinatura</button></div>
     <p class="mute" id="plInc" hidden style="margin-top:8px">Tudo incluído: contas, cartões, objetivos, divisão do casal e painel dividido. Cancele quando quiser.</p></div>
+  <div class="sec" id="secPush" hidden><h3>Lembretes no celular</h3><p id="puTxt"></p>
+    <div class="acts" style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="sm primary" id="puAtivar" hidden>Ativar lembretes</button><button type="button" class="sm" id="puTestar" hidden>Enviar um teste</button><button type="button" class="sm ghost" id="puSair" hidden>Desativar neste aparelho</button></div></div>
   <div class="sec" id="secAdmin" hidden><h3>Admin</h3><p>Veja quem usa o Tudo Quitado, quem está no teste e quem paga, e dê acesso grátis para quem você quiser.</p><a class="sm btnlink" href="admin.html">Abrir admin</a></div>
   <div class="sec" id="secAbrirDiv" hidden><h3>Painel dividido com você</h3><p id="adTxt">Se alguém dividiu um painel do Tudo Quitado com você, abra aqui. Seu próprio painel continua guardado.</p><div class="acts"><button type="button" class="sm" id="adAbrir">Abrir painel dividido</button><button type="button" class="sm ghost" id="adMeu" hidden>Voltar para o meu painel</button></div></div>
 </div>
@@ -1167,13 +1174,13 @@ function abrirOnb2(){fecharTudo();const it=[...onbSel].sort((a,b)=>a-b).map(i=>M
   $('#fwLista').innerHTML=it.map(([n,t],i)=>`<div class="fwrow" data-tipo="${t}"><label class="fwn">${t===2?'Cartão':'Conta'}<input value="${esc(n)}" maxlength="40" required></label>${t===2?`<label>Fecha dia<input inputmode="numeric" placeholder="opcional" maxlength="2"></label>`:`<label>Valor (R$)<input inputmode="decimal" placeholder="0,00"></label>`}<label>Vence dia<input inputmode="numeric" placeholder="10" maxlength="2"></label></div>`).join('');
   abrir('#fw','#fwLista input')}
 /* imagem de mês quitado */
-async function compartilharMes(){const ym=vym(),it=contas().filter(b=>b.tipo==='pagar').map(b=>({b,s:status(b,view.y,view.m)})).filter(x=>x.s);
+async function compartilharMes(Y,M){if(Y==null){Y=view.y;M=view.m}const it=contas().filter(b=>b.tipo==='pagar').map(b=>({b,s:status(b,Y,M)})).filter(x=>x.s);
   if(!it.length)return;const late=it.filter(x=>x.s.pago&&!x.s.antigo&&x.s.ant<0).length,W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cs=getComputedStyle(document.body);
   try{await document.fonts.load('700 120px "Bricolage Grotesque"');await document.fonts.load('600 40px Manrope')}catch(e){}
   x.fillStyle='#0a0f1e';x.fillRect(0,0,W,H);
   const logo=new Image();logo.src='icone-quito-192.png';await new Promise(r=>{logo.onload=r;logo.onerror=r});try{x.drawImage(logo,80,80,96,96)}catch(e){}
   x.fillStyle='#eef2fb';x.font='700 54px "Bricolage Grotesque",sans-serif';x.fillText('Tudo Quitado',196,146);
-  x.font='700 132px "Bricolage Grotesque",sans-serif';const mN=MESES[view.m].charAt(0).toUpperCase()+MESES[view.m].slice(1);x.fillText(mN,80,360);x.fillText('quitado.',80,490);
+  x.font='700 132px "Bricolage Grotesque",sans-serif';const mN=MESES[M].charAt(0).toUpperCase()+MESES[M].slice(1);x.fillText(mN,80,360);x.fillText('quitado.',80,490);
   const tipos=gAneis.length?gAneis:[{k:'fixa'}],cx=W/2,cy=860,sw=44;
   tipos.forEach((d,i)=>{const r=250-i*(sw+16);if(r<60)return;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.strokeStyle=(cs.getPropertyValue('--tp-'+d.k)||'#7591ff').trim();x.lineWidth=sw;x.stroke()});
   x.textAlign='center';x.fillStyle='#eef2fb';x.font='700 92px "Bricolage Grotesque",sans-serif';x.fillText('100%',cx,cy+30);
@@ -1182,6 +1189,58 @@ async function compartilharMes(){const ym=vym(),it=contas().filter(b=>b.tipo==='
   const blob=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([blob],'mes-quitado.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:mN+' quitado! Organizo minhas contas no Tudo Quitado: '+location.origin+location.pathname.replace(/[^\/]*$/,'')})}catch(e){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mes-quitado.png';document.body.appendChild(a);a.click();a.remove();toast('Imagem baixada. Mande no WhatsApp ou poste.')}
+/* fechamento do mês */
+function mesAnterior(){const t=hoje(),d=new Date(t.getFullYear(),t.getMonth()-1,1);return{y:d.getFullYear(),m:d.getMonth()}}
+function renderFech(){const el=$('#fech');if(!el)return;const t=hoje(),{y,m}=mesAnterior(),ym=ymOf(y,m);
+  const it=pronto&&store&&aba==='geral'&&t.getDate()<=7&&LS.get('mc-fech','')!==ym&&!travaMotivo()&&$('#onb').hidden?contas().filter(b=>b.tipo==='pagar').map(b=>({b,s:status(b,y,m)})).filter(x=>x.s):[];
+  el.hidden=!it.length;if(!it.length)return;
+  const pg=it.filter(x=>x.s.pago),falta=it.filter(x=>!x.s.pago),late=pg.filter(x=>!x.s.antigo&&x.s.ant<0).length,mN=MESES[m].charAt(0).toUpperCase()+MESES[m].slice(1);
+  if(!falta.length){$('#fcTit').textContent=mN+' fechado: tudo quitado';$('#fcTxt').textContent=it.length+(it.length===1?' conta paga':' contas pagas')+(late?', '+late+' com atraso.':', nenhuma com atraso.')+' Compartilhe a conquista.'}
+  else{$('#fcTit').textContent=mN+': '+pg.length+' de '+it.length+' contas quitadas';$('#fcTxt').textContent='Ficou faltando marcar: '+falta.slice(0,4).map(x=>x.b.nome).join(', ')+(falta.length>4?' e mais '+(falta.length-4):'')+'. Se já pagou, marque para fechar o mês.'}
+  $('#fcShare').hidden=!!falta.length;$('#fcVer').hidden=!falta.length;$('#fcVer').textContent='Ver '+MESES[m]}
+$('#fcFechar').addEventListener('click',()=>{const{y,m}=mesAnterior();LS.set('mc-fech',ymOf(y,m));render()});
+$('#fcShare').addEventListener('click',()=>{const{y,m}=mesAnterior();compartilharMes(y,m)});
+$('#fcVer').addEventListener('click',()=>{const{y,m}=mesAnterior();view={y,m};render();$('#gRings')&&$('#gRings').scrollIntoView({behavior:'smooth',block:'center'})});
+/* lembretes no celular (push) */
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const ehIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const instalado=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const u8=b=>{const s=atob(b.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((b.length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+async function apiTQ(p,body){const t=gToken();if(!t)throw new Error('Entre com o Google de novo.');const r=await fetch(API+p,body?{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)}:{headers:{Authorization:'Bearer '+t}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||'Erro '+r.status);return j}
+function idbSet(k,v){return new Promise(r=>{try{const o=indexedDB.open('tq',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onsuccess=()=>{try{const tx=o.result.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>{o.result.close();r(true)};tx.onerror=()=>r(false)}catch(e){r(false)}};o.onerror=()=>r(false)}catch(e){r(false)}})}
+function lembItens(){const t=hoje(),fim=new Date(t.getFullYear(),t.getMonth(),t.getDate()+40),out=[];
+  for(let k=-1;k<=1;k++){const d0=new Date(t.getFullYear(),t.getMonth()+k,1),y=d0.getFullYear(),m=d0.getMonth();
+    for(const b of contas()){if(b.tipo==='receber')continue;const s=status(b,y,m);if(!s||s.pago||s.d<t||s.d>fim)continue;
+      out.push({d:ymdOf(s.d),t:(b.cat==='cartao'?'Fatura ':b.cat==='fin'?'Parcela ':'')+b.nome,v:valMes(b,ymOf(y,m))})}}
+  return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+let lembT=0;
+function agendaLemb(){clearTimeout(lembT);lembT=setTimeout(sincLemb,2500)}
+async function sincLemb(){if(modo!=='google'||API.startsWith('__')||!pronto||!store||!LS.get('mc-me',{}).email)return;const it=lembItens();
+  await idbSet('lemb',{em:Date.now(),itens:it});
+  const h=JSON.stringify([...new Set(it.map(x=>x.d))]);if(h===LS.get('mc-push-h',''))return;
+  try{const pu=LS.get('mc-push',null);await apiTQ(pu?'/push/salvar':'/push/agenda',pu?{endpoint:pu.ep,dias:JSON.parse(h)}:{dias:JSON.parse(h)});LS.set('mc-push-h',h)}catch(e){}}
+async function ativarPush(){
+  if(!pushOk()){toast(ehIOS()&&!instalado()?'No iPhone, instale primeiro: toque em Compartilhar e depois em Adicionar à Tela de Início. Abra o Tudo Quitado pelo ícone e ative aqui.':'Este navegador não aceita lembretes. Use o Chrome no celular.');return}
+  try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Sem permissão. Libere as notificações do Tudo Quitado nas configurações do celular.');renderPush();return}
+    const reg=await navigator.serviceWorker.ready,{chave}=await apiTQ('/push/chave');let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(chave)});
+    LS.set('mc-push',{ep:sub.endpoint});LS.set('mc-push-h','');const it=lembItens();await idbSet('lemb',{em:Date.now(),itens:it});
+    const dias=[...new Set(it.map(x=>x.d))];await apiTQ('/push/salvar',{endpoint:sub.endpoint,dias});LS.set('mc-push-h',JSON.stringify(dias));
+    toast('Lembretes ativados. Você recebe um aviso às 9h, um dia antes e no dia de cada vencimento.')}
+  catch(e){toast('Não consegui ativar: '+e.message)}renderPush()}
+async function sairPush(){const pu=LS.get('mc-push',null);try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
+  try{if(pu)await apiTQ('/push/sair',{endpoint:pu.ep})}catch(e){}localStorage.removeItem('mc-push');LS.set('mc-push-h','');toast('Lembretes desativados neste aparelho.');renderPush()}
+async function testarPush(){const pu=LS.get('mc-push',null);if(!pu)return;await idbSet('teste',Date.now());try{await apiTQ('/push/testar',{endpoint:pu.ep});toast('Teste enviado. Deve chegar em alguns segundos.')}catch(e){toast('Não consegui testar: '+e.message)}}
+function renderPush(){const sec=$('#secPush');if(!sec)return;const gm=modo==='google'&&!API.startsWith('__')&&!!LS.get('mc-me',{}).email;sec.hidden=!gm;
+  const on=!!LS.get('mc-push',null),ok=pushOk(),neg=ok&&Notification.permission==='denied';
+  $('#puTxt').textContent=on?'Ativado neste aparelho. Você recebe um aviso às 9h, um dia antes e no dia de cada vencimento.'
+    :!ok&&ehIOS()&&!instalado()?'No iPhone, os lembretes funcionam com o app instalado: toque em Compartilhar e depois em Adicionar à Tela de Início. Abra o Tudo Quitado pelo ícone e ative aqui.'
+    :!ok?'Este navegador não aceita lembretes. No Android, use o Chrome.'
+    :neg?'As notificações estão bloqueadas para o Tudo Quitado. Libere nas configurações do navegador ou do celular e volte aqui.'
+    :'Receba um aviso no celular às 9h, um dia antes e no dia de cada vencimento, mesmo com o app fechado.';
+  $('#puAtivar').hidden=on||!ok||neg;$('#puTestar').hidden=!on;$('#puSair').hidden=!on;
+  const nb=$('#avNotif');if(nb&&gm){nb.hidden=false;nb.disabled=on||neg;nb.textContent=on?'Lembretes no celular ativados':neg?'Notificações bloqueadas':'Avisar no celular'}}
+$('#puAtivar').addEventListener('click',ativarPush);$('#puSair').addEventListener('click',sairPush);$('#puTestar').addEventListener('click',testarPush);
 /* contas do casal */
 const G_KEY='AIzaSyCpy8VZYMjVUX0jSjvoosKSUI0FrrzF9xc',G_APP='35460583381';
 async function listarDiv(){const g=LS.get('mc-g',{});if(!g.id||g.dividido||modo!=='google')return;
@@ -1257,7 +1316,7 @@ function render(){
   $('#pgTit').textContent=VIEWS[aba];
   $('#pgSub').textContent=aba==='geral'?new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):aba==='contas'?'Fixas, financiamentos, pensão, cartões e entradas':aba==='entradas'?'Salário, comissões e o que mais entrar':aba==='avisos'?'O que vence, o que atrasou e quem te deve':aba==='objetivos'?'Junte para o que importa':'Faturas e compras parceladas';
   $('#novo').innerHTML=ic('plus')+(aba==='cartao'?'Nova compra':aba==='entradas'?'Nova entrada':aba==='objetivos'?'Novo objetivo':'Nova conta');
-  renderFixas();renderSim();renderCartao();renderAlertas();renderJogo();renderGeral();renderEntradas();renderAvisos();renderObjetivos();renderOnb();ajustesEstado();renderDiv();boasVindas();
+  renderFixas();renderSim();renderCartao();renderAlertas();renderJogo();renderGeral();renderEntradas();renderAvisos();renderObjetivos();renderOnb();renderFech();ajustesEstado();renderDiv();boasVindas();renderPush();agendaLemb();
 }
 
 const GRUPOS=[['fixa','conta','contas'],['fin','financiamento','financiamentos'],['pensao','pensão','pensões'],['cartao','fatura','faturas'],['entrada','entrada','entradas']];
@@ -1904,7 +1963,7 @@ $('#dvOk').addEventListener('click',dividir);
 $('#adAbrir').addEventListener('click',abrirDividido);
 $('#adMeu').addEventListener('click',voltarMeu);
 $('#btnAjustes').addEventListener('click',()=>setTimeout(listarDiv,100));
-$('#avNotif').addEventListener('click',async()=>{try{const r=await Notification.requestPermission();if(r==='granted'){toast('Pronto. Este aparelho vai avisar das contas.');notificar()}}catch(e){}render()});
+$('#avNotif').addEventListener('click',async()=>{if(modo==='google'&&!API.startsWith('__')){ativarPush();return}try{const r=await Notification.requestPermission();if(r==='granted'){toast('Pronto. Este aparelho vai avisar das contas.');notificar()}}catch(e){}render()});
 $('#avAjustes').addEventListener('click',()=>$('#btnAjustes').click());
 $('#entOn').addEventListener('change',e=>{LS.set('mc-ent',e.target.checked);if(!e.target.checked&&aba==='entradas')location.hash='#geral';else render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharMenu()});
