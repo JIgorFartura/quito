@@ -840,7 +840,7 @@ const plusOff=()=>{const me=LS.get('mc-me',{});return modo==='google'&&!!me.emai
 // sem plano grátis: no teste precisa do cartão cadastrado; sem assinatura depois do teste, o app fica bloqueado
 const travaMotivo=()=>{const me=LS.get('mc-me',{});if(modo!=='google'||!me.email||me.admin||me.plano==='cortesia')return null;
   if(me.ativo===false)return 'fim';const st=me.assinatura&&me.assinatura.status;
-  return null};
+  if(me.plano==='teste'&&!st&&Date.now()-(LS.get('mc-assinou',0)||0)>1800000)return 'cartao';return null};
 const casal=()=>{if(plusOff())return null;const c=cfgCasal();return c&&c.on&&c.nomes&&c.nomes[0]&&c.nomes[1]?c:null};
 const pctA=b=>typeof b.div==='number'?b.div:50;
 const euIdx=()=>LS.get('mc-eu',0)===1?1:0;
@@ -1127,11 +1127,11 @@ function ajustesEstado(){const g=LS.get('mc-g',{}),gm=modo==='google';
       :st==='agendada'?'Plano '+nm+' confirmado. Até '+dt(me.ate)+' é grátis; a primeira cobrança de '+vl+' acontece em '+dt(a.inicio||me.ate)+'. Não quer continuar? Cancele antes dessa data e não paga nada.'
       :me.plano==='pago'?'Plano '+nm+' ativo até '+dt(me.ate)+'.'+(st==='cancelada'?' Assinatura cancelada: não haverá nova cobrança.':' A renovação é automática.')
       :st==='cancelada'&&me.plano==='teste'?'Assinatura cancelada, nada será cobrado. Você pode usar até '+dt(me.ate)+'; depois disso o app pede uma nova assinatura.'
-      :me.plano==='teste'?'Teste grátis: '+falta(dias(me.ate))+' (até '+dt(me.ate)+'). Se quiser, já pode assinar: a cobrança só começa quando o teste acabar.'
+      :me.plano==='teste'?'Teste grátis: '+falta(dias(me.ate))+' (até '+dt(me.ate)+').'
       :'Seu acesso terminou. Assine para continuar usando.';
     const ass=!['admin','cortesia'].includes(me.plano)&&st!=='agendada'&&!(me.plano==='pago'&&st!=='cancelada');
     $('#plAss').hidden=!ass;$('#plInc').hidden=!ass;$('#plCanc').hidden=!(st==='agendada'||(st==='ativa'&&me.plano==='pago'));
-    $('#plMen').textContent=noTeste?'Assinar: R$ 9,90/mês a partir de '+new Date(me.ate).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'Assinar por R$ 9,90 por mês';
+    $('#plMen').textContent=noTeste?'Cadastrar cartão: R$ 9,90/mês a partir de '+new Date(me.ate).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'Assinar por R$ 9,90 por mês';
     $('#plAnu').textContent=noTeste?'ou R$ 79,90/ano':'R$ 79,90 por ano'}
   $('#boxGoogle').hidden=gm||!!(window.claude&&window.claude.use);
   $('#secDividir').hidden=!gm||!!g.dividido||plusOff();$('#secAbrirDiv').hidden=!gm;$('#adMeu').hidden=!g.dividido;
