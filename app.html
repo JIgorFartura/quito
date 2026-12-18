@@ -813,6 +813,7 @@ label.chk{display:flex;width:auto;height:auto;min-height:40px;padding:0;border:0
 <div class="fm" id="fa" hidden>
   <div class="dh"><h2>Ajustes</h2><button type="button" class="ghost icon sm" data-fechar="1" aria-label="Fechar"><i data-ic="x"></i></button></div>
   <div class="sec"><h3>Tema</h3><div class="seg" id="temaSeg"><button type="button" data-tema="auto" aria-pressed="true">Do aparelho</button><button type="button" data-tema="light" aria-pressed="false">Claro</button><button type="button" data-tema="dark" aria-pressed="false">Escuro</button></div></div>
+  <div class="sec" id="secNome"><h3>Seu nome</h3><label style="max-width:320px">Como o app te chama<input id="meuNome" maxlength="20" autocomplete="given-name" placeholder="Seu primeiro nome"></label></div>
   <div class="sec" id="secAreas"><h3>Anéis da tela inicial</h3><p>Escolha as áreas da sua vida. Cada uma vira um anel que enche conforme você paga.</p>
     <div class="ar4"><label style="--c:var(--tp-casa)"><input type="checkbox" data-area="casa"><i></i>Casa</label><label style="--c:var(--tp-pessoal)"><input type="checkbox" data-area="pessoal"><i></i>Pessoal</label><label style="--c:var(--tp-filhos)"><input type="checkbox" data-area="filhos"><i></i>Filhos</label><label style="--c:var(--tp-dividas)"><input type="checkbox" data-area="dividas"><i></i>Dívidas</label><label style="--c:var(--tp-cartoes)"><input type="checkbox" data-area="cartoes"><i></i>Cartões</label></div>
     <p class="mute" style="font-size:var(--t-12)">Uma conta está na área errada? Abra a conta e escolha a área. No plano família, o Pessoal é de cada um: só quem cadastrou vê, e não entra na divisão.</p></div>
@@ -1300,6 +1301,7 @@ async function meCheck(){if(API.startsWith('__')||modo!=='google'||meCheck.f)ret
 function toggleGrp(k){const fz=new Set(LS.get('mc-grp-fechados',[]));fz.has(k)?fz.delete(k):fz.add(k);LS.set('mc-grp-fechados',[...fz]);const sec=$('#gr-'+k);if(sec){const fe=fz.has(k);sec.classList.toggle('fechado',fe);sec.querySelector('.gh').setAttribute('aria-expanded',!fe)}}
 document.addEventListener('click',e=>{const h=e.target.closest('.gh[data-grp]');if(h)toggleGrp(h.dataset.grp)});
 document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.gh[data-grp]');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleGrp(h.dataset.grp)}});
+$('#meuNome').addEventListener('change',async e=>{if(!store)return;const nome=e.target.value.trim().slice(0,20),id='cfg-nome-'+meuId(),d=docs.find(x=>x.id===id);await store.save({...(d||{}),id,k:'cfg',nome});toast(nome?'Pronto, '+nome+'.':'Nome apagado.')});
 function abrirAdd(){fecharTudo();abrir('#fadd','#fadd [data-add]')}
 $('#navNovo').addEventListener('click',abrirAdd);
 $('#navMais').addEventListener('click',()=>{fecharTudo();abrir('#fmais','#fmais [data-fechar]')});
@@ -2294,10 +2296,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-crs],#famL
   if(t.id==='famLigar'){fecharTudo();abrir('#fa','#secCasal input');setTimeout(()=>{const x=$('#secCasal');if(x)x.scrollIntoView({block:'start'})},120);return}
   if(t.dataset.crs){crSeg=t.dataset.crs;renderCredito();return}
   if(t.dataset.semdia){location.hash='#contas';setTimeout(()=>{const rs=[...$$('#grupos .row[data-dia="'+t.dataset.semdia+'"]')];if(rs.length){rs[0].scrollIntoView({behavior:'smooth',block:'center'});rs.forEach(x=>{x.classList.add('hl');setTimeout(()=>x.classList.remove('hl'),1800)})}},150)}});
-function nomeEu(){const c=casal();if(c)return c.nomes[euIdx()];const g=LS.get('mc-g',{});return g.nome||''}
+function nomeEu(){const c=casal();if(c&&c.nomes[euIdx()])return c.nomes[euIdx()];const d=docs.find(x=>x.id==='cfg-nome-'+meuId());if(d&&d.nome)return d.nome;const g=LS.get('mc-g',{});return g.nome||''}
 function renderNovo(){
   const nm=nomeEu(),ym=vym();
-  $('#topEu').textContent=(nm||'•').charAt(0).toUpperCase();$('#nTop').textContent=$('#nAvisos').textContent;
+  {const te=$('#topEu');if(nm)te.textContent=nm.charAt(0).toUpperCase();else te.innerHTML=ic('users')}if(document.activeElement!==$('#meuNome'))$('#meuNome').value=nm;$('#nTop').textContent=$('#nAvisos').textContent;
   if(aba==='geral'){$('#pgTit').textContent=nm?'Olá, '+nm:'Olá!'}
   // semana
   {const t=hoje(),ini=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)),SEM=['seg','ter','qua','qui','sex','sáb','dom'];let h='';
@@ -2689,6 +2691,9 @@ button{border-radius:999px}.icon{border-radius:50%}
 .crd .crh,.crd .crf{display:flex;justify-content:space-between;gap:12px}.crd .crh b{font-size:16px}.crd .crf{font-size:13px;color:var(--mute)}.crd .crf b{color:var(--ink)}.crd .ok{color:var(--pos);font-weight:700}
 .crd .bar{height:10px;border-radius:99px;background:var(--surface-3);overflow:hidden;padding:0}.crd .bar i{display:block;height:100%;border-radius:99px;background:var(--tp-dividas)}
 .rings.r5 .rc b{font-size:28px}
+@media(min-width:901px){.main{max-width:none;padding-left:40px;padding-right:40px}}
+@media(min-width:1400px){.rings{width:320px}.t-pay{gap:48px;padding:28px 32px}}
+.tb.eu svg{width:20px;height:20px}
 .c1 details.det>summary small:before{content:none!important}
 .c1 details.det>summary b::after{content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg);margin:0 0 3px 9px;transition:transform .2s}
 .c1 details.det[open]>summary b::after{transform:rotate(-135deg);margin-bottom:0}
