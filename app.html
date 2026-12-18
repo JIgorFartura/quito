@@ -840,7 +840,7 @@ const plusOff=()=>{const me=LS.get('mc-me',{});return modo==='google'&&!!me.emai
 // sem plano grátis: no teste precisa do cartão cadastrado; sem assinatura depois do teste, o app fica bloqueado
 const travaMotivo=()=>{const me=LS.get('mc-me',{});if(modo!=='google'||!me.email||me.admin||me.plano==='cortesia')return null;
   if(me.ativo===false)return 'fim';const st=me.assinatura&&me.assinatura.status;
-  if(me.plano==='teste'&&!st&&Date.now()-(LS.get('mc-assinou',0)||0)>1800000)return 'cartao';return null};
+  return null};
 const casal=()=>{if(plusOff())return null;const c=cfgCasal();return c&&c.on&&c.nomes&&c.nomes[0]&&c.nomes[1]?c:null};
 const pctA=b=>typeof b.div==='number'?b.div:50;
 const euIdx=()=>LS.get('mc-eu',0)===1?1:0;
@@ -1041,7 +1041,7 @@ function renderAvisos(){
   {const me=LS.get('mc-me',{}),a=me.assinatura||{},n=me.ate?Math.ceil((me.ate-Date.now())/864e5):99;
    if(modo==='google'&&me.plano==='teste'&&n>=0&&n<=3){const q=n===0?'hoje':n===1?'amanhã':'em '+n+' dias';
      extra.unshift(a.status==='agendada'?{tit:'Primeira cobrança do plano '+q,txt:'R$ '+(a.ciclo==='anual'?'79,90':'9,90')+'. Não quer continuar? Cancele em Ajustes, em "Seu plano"',v:null,kind:'plus'}
-       :{tit:'Seu teste grátis acaba '+q,txt:'Para continuar usando o Tudo Quitado, assine em Ajustes',v:null,kind:'plus'})}}
+       :{tit:'Seu teste grátis acaba '+q,txt:'Assine em Ajustes para continuar. A cobrança só começa quando o teste acabar',v:null,kind:'plus'})}}
   $('#avRes').textContent=p.length?(urg?urg+(urg===1?' conta pede atenção hoje':' contas pedem atenção hoje'):p.length+(p.length===1?' aviso nos próximos dias':' avisos nos próximos dias')):'Tudo em dia';
   $('#avSub').textContent='Avisando com '+aviso+(aviso===1?' dia':' dias')+' de antecedência';
   const item=x=>{const val=x.v!=null?`<span class="num">${brl(x.v)}</span>`:'';
@@ -1110,7 +1110,7 @@ function boasVindas(){const mot=travaMotivo(),velho=document.querySelector('.bvf
   const me=LS.get('mc-me',{}),fim=me.ate?new Date(me.ate).toLocaleDateString('pt-BR',{day:'numeric',month:'long'}):'';
   const d=document.createElement('div');d.className='bvfundo';d.dataset.mot=mot;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','bvTit');
   d.innerHTML=mot==='cartao'
-    ?`<div class="bvcard"><h2 id="bvTit">Vamos começar!</h2><p>Você tem <b>14 dias grátis</b> para usar o Tudo Quitado completo.</p>${(me.ate-Date.now())>864e5?`<p>Para liberar, cadastre o cartão. A primeira cobrança, de <b>R$ 9,90 por mês</b>, só acontece em <b>${fim}</b>. Antes disso a gente te avisa, e você pode cancelar com um toque, sem pagar nada.</p>`:`<p>Seu teste termina em ${fim}. Para continuar, cadastre o cartão: a primeira cobrança, de <b>R$ 9,90 por mês</b>, acontece agora.</p>`}<div class="bvacts"><button type="button" class="primary" data-assinar="mensal">Cadastrar cartão e começar</button></div><p class="mute" style="margin:12px 0 0;font-size:var(--t-12)">Prefere o anual? <button type="button" class="linkbt" data-assinar="anual">R$ 79,90 por ano</button> · <button type="button" class="linkbt" data-bvsair>Sair desta conta</button></p></div>`
+    ?`<div class="bvcard"><h2 id="bvTit">Vamos começar!</h2><p>Você tem <b>7 dias grátis</b> para usar o Tudo Quitado completo.</p>${(me.ate-Date.now())>864e5?`<p>Para liberar, cadastre o cartão. A primeira cobrança, de <b>R$ 9,90 por mês</b>, só acontece em <b>${fim}</b>. Antes disso a gente te avisa, e você pode cancelar com um toque, sem pagar nada.</p>`:`<p>Seu teste termina em ${fim}. Para continuar, cadastre o cartão: a primeira cobrança, de <b>R$ 9,90 por mês</b>, acontece agora.</p>`}<div class="bvacts"><button type="button" class="primary" data-assinar="mensal">Cadastrar cartão e começar</button></div><p class="mute" style="margin:12px 0 0;font-size:var(--t-12)">Prefere o anual? <button type="button" class="linkbt" data-assinar="anual">R$ 79,90 por ano</button> · <button type="button" class="linkbt" data-bvsair>Sair desta conta</button></p></div>`
     :`<div class="bvcard"><h2 id="bvTit">${me.plano==='vencido'?'Sua assinatura venceu':'Seu teste grátis acabou'}</h2><p>Para continuar usando o Tudo Quitado, assine o plano. Suas contas continuam guardadas na sua planilha do Google Drive.</p><div class="bvacts"><button type="button" class="primary" data-assinar="mensal">Assinar por R$ 9,90 por mês</button><button type="button" class="ghost" data-assinar="anual">R$ 79,90 por ano</button></div><p class="mute" style="margin:12px 0 0;font-size:var(--t-12)">Já pagou? A liberação leva alguns minutos. <button type="button" class="linkbt" data-bvatual>Verificar de novo</button> · <button type="button" class="linkbt" data-bvsair>Sair desta conta</button></p></div>`;
   document.body.appendChild(d);document.body.classList.add('travado');
   d.addEventListener('click',e=>{if(e.target.closest('[data-bvsair]'))$('#plTrocar').click();if(e.target.closest('[data-bvatual]')){meCheck.f=0;meCheck()}});
@@ -1127,11 +1127,11 @@ function ajustesEstado(){const g=LS.get('mc-g',{}),gm=modo==='google';
       :st==='agendada'?'Plano '+nm+' confirmado. Até '+dt(me.ate)+' é grátis; a primeira cobrança de '+vl+' acontece em '+dt(a.inicio||me.ate)+'. Não quer continuar? Cancele antes dessa data e não paga nada.'
       :me.plano==='pago'?'Plano '+nm+' ativo até '+dt(me.ate)+'.'+(st==='cancelada'?' Assinatura cancelada: não haverá nova cobrança.':' A renovação é automática.')
       :st==='cancelada'&&me.plano==='teste'?'Assinatura cancelada, nada será cobrado. Você pode usar até '+dt(me.ate)+'; depois disso o app pede uma nova assinatura.'
-      :me.plano==='teste'?'Teste grátis: '+falta(dias(me.ate))+' (até '+dt(me.ate)+').'
+      :me.plano==='teste'?'Teste grátis: '+falta(dias(me.ate))+' (até '+dt(me.ate)+'). Se quiser, já pode assinar: a cobrança só começa quando o teste acabar.'
       :'Seu acesso terminou. Assine para continuar usando.';
     const ass=!['admin','cortesia'].includes(me.plano)&&st!=='agendada'&&!(me.plano==='pago'&&st!=='cancelada');
     $('#plAss').hidden=!ass;$('#plInc').hidden=!ass;$('#plCanc').hidden=!(st==='agendada'||(st==='ativa'&&me.plano==='pago'));
-    $('#plMen').textContent=noTeste?'Cadastrar cartão: R$ 9,90/mês a partir de '+new Date(me.ate).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'Assinar por R$ 9,90 por mês';
+    $('#plMen').textContent=noTeste?'Assinar: R$ 9,90/mês a partir de '+new Date(me.ate).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'Assinar por R$ 9,90 por mês';
     $('#plAnu').textContent=noTeste?'ou R$ 79,90/ano':'R$ 79,90 por ano'}
   $('#boxGoogle').hidden=gm||!!(window.claude&&window.claude.use);
   $('#secDividir').hidden=!gm||!!g.dividido||plusOff();$('#secAbrirDiv').hidden=!gm;$('#adMeu').hidden=!g.dividido;

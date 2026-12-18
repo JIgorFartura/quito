@@ -39,7 +39,7 @@ ul{list-style:none;margin:0;padding:0}
 li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 li b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 li small{color:var(--mute);font-size:13px}
-.tag{font-weight:600}.t-cortesia,.t-admin{color:var(--pri)}.t-pago{color:var(--ok)}.t-teste{color:var(--warn)}.t-off{color:var(--bad)}
+.tag{font-weight:600}.novo{font:700 11px/1 Manrope,sans-serif;color:#fff;background:var(--pri);border-radius:99px;padding:3px 7px;margin-left:6px;vertical-align:2px}.t-cortesia,.t-admin{color:var(--pri)}.t-pago{color:var(--ok)}.t-teste{color:var(--warn)}.t-off{color:var(--bad)}
 li button{min-height:34px;font-size:13px}
 .msg{margin:10px 0 0;color:var(--ink-2)}
 .vazio{color:var(--mute);padding:14px 0 0}
@@ -53,13 +53,13 @@ li button{min-height:34px;font-size:13px}
 <div id="fora" class="card" hidden><h2 id="foraTit">Entre com o Google para abrir o admin</h2><p class="msg" id="foraTxt">Use a mesma conta do seu painel.</p><button class="pri" id="entrar" style="margin-top:12px">Entrar com Google</button></div>
 <div id="dentro" hidden>
   <section class="card"><h2>Quem usa</h2><div class="nums" id="nums"></div><div class="nums" id="nums2"></div></section>
-  <section class="card"><h2>Dar acesso grátis (cortesia)</h2>
+  <section class="card"><h2>Liberar grátis vitalício por e-mail</h2>
     <form id="fCort"><label>E-mail Google da pessoa<input id="cEmail" type="email" required autocomplete="off" placeholder="nome@gmail.com"></label>
       <label>Observação (opcional)<input id="cObs" maxlength="80" placeholder="Ex.: Vinicius, amigo"></label>
-      <button class="pri" type="submit">Dar cortesia</button></form>
-    <p class="msg" id="cMsg">A pessoa entra com tudo liberado, sem pagar. Você vê só quem usa e o plano, nunca as contas dela.</p></section>
+      <button class="pri" type="submit">Liberar grátis</button></form>
+    <p class="msg" id="cMsg">Serve também para quem ainda não se cadastrou: ao entrar com esse Google, já entra liberado, sem pagar nunca. Você vê só quem usa e o plano, nunca as contas dela.</p></section>
   <section class="card"><h2>Lista</h2>
-    <div class="filtro" id="filtro" role="group" aria-label="Filtrar lista"><button data-f="todos" aria-pressed="true">Todos</button><button data-f="teste" aria-pressed="false">Em teste</button><button data-f="pago" aria-pressed="false">Pagantes</button><button data-f="cortesia" aria-pressed="false">Cortesia</button><button data-f="off" aria-pressed="false">Sem acesso</button></div>
+    <div class="filtro" id="filtro" role="group" aria-label="Filtrar lista"><button data-f="todos" aria-pressed="true">Todos</button><button data-f="teste" aria-pressed="false">Em teste</button><button data-f="pago" aria-pressed="false">Pagantes</button><button data-f="cortesia" aria-pressed="false">Grátis vitalício</button><button data-f="off" aria-pressed="false">Sem acesso</button></div>
     <ul id="lista"></ul></section>
 </div>
 </main>
@@ -75,24 +75,24 @@ async function api(cam,corpo){const t=tok();if(!t){const e=new Error('login');e.
   const r=await fetch(API+cam,{method:corpo?'POST':'GET',headers:{Authorization:'Bearer '+t,...(corpo?{'Content-Type':'application/json'}:{})},body:corpo?JSON.stringify(corpo):undefined});
   const j=await r.json().catch(()=>({}));if(r.status===401){const e=new Error('login');e.login=true;throw e}if(!r.ok){const e=new Error(j.erro||('erro '+r.status));e.status=r.status;throw e}return j}
 function grupo(u){return u.plano_salvo==='cortesia'?'cortesia':!u.ativo?'off':u.plano==='pago'?'pago':'teste'}
-function sit(u){const g=grupo(u);return g==='cortesia'?['Cortesia','t-cortesia']:g==='pago'?['Plano '+(u.ciclo==='anual'?'anual':'mensal')+' · pago até '+dt(u.ate),'t-pago']:g==='teste'?['Em teste até '+dt(u.ate),'t-teste']:[u.plano==='vencido'?'Assinatura vencida':'Teste acabou','t-off']}
+function sit(u){const g=grupo(u);return g==='cortesia'?['Grátis vitalício','t-cortesia']:g==='pago'?['Plano '+(u.ciclo==='anual'?'anual':'mensal')+' · pago até '+dt(u.ate),'t-pago']:g==='teste'?['Em teste até '+dt(u.ate),'t-teste']:[u.plano==='vencido'?'Assinatura vencida':'Teste acabou','t-off']}
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function render(){const c={todos:users.length,teste:0,pago:0,cortesia:0,off:0};users.forEach(u=>c[grupo(u)]++);
   const pag=users.filter(u=>grupo(u)==='pago'),men=pag.filter(u=>u.ciclo!=='anual').length,anu=pag.filter(u=>u.ciclo==='anual').length;
   const ativos=c.teste+c.pago+c.cortesia,mrr=men*9.9+anu*79.9/12;
-  $('#nums').innerHTML=[['Ativos',ativos,1],['Grátis (teste)',c.teste],['Pagantes',c.pago],['Cortesia',c.cortesia],['Sem acesso',c.off]].map(([n,v,d])=>`<div${d?' class="dest"':''}><small>${n}</small><b>${v}</b></div>`).join('');
+  $('#nums').innerHTML=[['Ativos',ativos,1],['Grátis (teste)',c.teste],['Pagantes',c.pago],['Grátis vitalício',c.cortesia],['Sem acesso',c.off]].map(([n,v,d])=>`<div${d?' class="dest"':''}><small>${n}</small><b>${v}</b></div>`).join('');
   $('#nums2').innerHTML=[['Plano mensal (R$ 9,90)',men],['Plano anual (R$ 79,90)',anu],['Receita por mês (estimada)',brl(mrr)]].map(([n,v])=>`<div><small>${n}</small><b>${v}</b></div>`).join('');
   const l=users.filter(u=>filtro==='todos'||grupo(u)===filtro);
-  $('#lista').innerHTML=l.length?l.map(u=>{const[s,cl]=sit(u);return`<li><div><b>${esc(u.email)}</b><small><span class="tag ${cl}">${esc(s)}</span>${u.obs?' · '+esc(u.obs):''} · desde ${dt(u.criado)}${u.visto?' · último acesso '+dt(u.visto):''}</small></div>${u.plano_salvo==='cortesia'?`<button data-tira="${esc(u.email)}" aria-label="Tirar cortesia de ${esc(u.email)}">Tirar cortesia</button>`:`<button data-dar="${esc(u.email)}" aria-label="Dar cortesia para ${esc(u.email)}">Dar cortesia</button>`}</li>`}).join(''):'<li class="vazio">Ninguém aqui ainda.</li>'}
+  $('#lista').innerHTML=l.length?l.map(u=>{const[s,cl]=sit(u);return`<li><div><b>${esc(u.email)}${Date.now()-u.criado<2*864e5&&u.plano_salvo!=='cortesia'?' <span class="novo">Novo</span>':''}</b><small><span class="tag ${cl}">${esc(s)}</span>${u.obs?' · '+esc(u.obs):''} · desde ${dt(u.criado)}${u.visto?' · último acesso '+dt(u.visto):''}</small></div>${u.plano_salvo==='cortesia'?`<button data-tira="${esc(u.email)}" aria-label="Tirar grátis de ${esc(u.email)}">Tirar grátis</button>`:`<button class="pri" data-dar="${esc(u.email)}" aria-label="Liberar grátis para ${esc(u.email)}">Liberar grátis</button>`}</li>`}).join(''):'<li class="vazio">Ninguém aqui ainda.</li>'}
 async function carregar(){try{const j=await api('/admin/usuarios');users=j.usuarios||[];$('#fora').hidden=true;$('#dentro').hidden=false;render()}
   catch(e){if(e.login)fora('Entre com o Google para abrir o admin','Use a mesma conta do seu painel.');else if(e.status===403)fora('Esta área é só do administrador','Você entrou com uma conta que não tem acesso ao admin.');else fora('Não consegui abrir o admin',e.message)}}
 $('#entrar').onclick=()=>{location.href='app.html?entrar&volta=admin'};
 $('#filtro').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filtro=b.dataset.f;document.querySelectorAll('#filtro button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
 $('#fCort').onsubmit=async e=>{e.preventDefault();const em=$('#cEmail').value.trim(),b=e.target.querySelector('button');b.disabled=true;
-  try{await api('/admin/cortesia',{email:em,obs:$('#cObs').value.trim()});$('#cMsg').textContent='Pronto: '+em+' tem acesso grátis.';$('#cEmail').value='';$('#cObs').value='';await carregar()}
+  try{await api('/admin/cortesia',{email:em,obs:$('#cObs').value.trim()});$('#cMsg').textContent='Pronto: '+em+' tem acesso grátis vitalício.';$('#cEmail').value='';$('#cObs').value='';await carregar()}
   catch(er){$('#cMsg').textContent='Não deu certo: '+er.message}b.disabled=false};
 $('#lista').onclick=async e=>{const b=e.target.closest('[data-tira],[data-dar]');if(!b)return;const em=b.dataset.tira||b.dataset.dar;
-  if(b.dataset.tira&&!confirm('Tirar a cortesia de '+em+'? A pessoa volta para o plano normal.'))return;b.disabled=true;
+  if(b.dataset.tira?!confirm('Tirar o grátis de '+em+'? A pessoa volta para o plano normal.'):!confirm('Liberar grátis vitalício para '+em+'?'))return;b.disabled=true;
   try{await api(b.dataset.tira?'/admin/tirar-cortesia':'/admin/cortesia',{email:em});await carregar()}catch(er){alert('Não deu certo: '+er.message);b.disabled=false}};
 if(API.startsWith('__'))fora('O servidor ainda não está ligado','Assim que o servidor for publicado, esta página passa a funcionar.');else carregar();
 </script>
