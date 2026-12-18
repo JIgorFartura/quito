@@ -13,7 +13,7 @@
 }catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tudo Quitado · Contas da casa, da família e dos filhos em dia</title>
+<title>Tudo Quitado · As contas da casa e da família em dia</title>
 <meta name="description" content="Contas, cartões, filhos e a divisão da casa num painel só. Lembrete no celular antes de cada vencimento e a família toda no mesmo plano. 7 dias grátis, depois R$ 9,90 por mês.">
 <meta property="og:title" content="Tudo Quitado: você e sua família com as contas em dia">
 <meta property="og:description" content="Divida as contas da casa sem briga, saiba quanto custa cada filho e receba lembrete antes de cada vencimento. 7 dias grátis.">
@@ -126,12 +126,16 @@ section.bloco{padding:104px 0}
 .tit p{color:var(--mute);margin:16px 0 0;font-size:19px;max-width:36em}
 .eyebrow{display:block;color:var(--brand);font-weight:700;font-size:15px;margin-bottom:14px}
 
-/* dores */
-.dores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
-.dor{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:26px 0;border-top:1px solid var(--line)}
-.dor q{font:700 clamp(21px,2.2vw,26px)/1.2 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;quotes:"“" "”"}
-.dor p{margin:0;color:var(--mute)}
-.dor p b{color:var(--ink);font-weight:600}
+/* para cada jeito de viver */
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.c3{display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:24px;background:var(--bg2);border:1px solid var(--line);border-top:3px solid var(--c)}
+.c3 h3{font-size:24px}.c3 > p{margin:0 0 6px;color:var(--mute)}
+.mini-ui{margin-top:auto;padding:14px 16px;border-radius:18px;background:var(--bg);box-shadow:none}
+.mini-ui .lin{font-size:14px;padding:9px 0}
+.mini-ui .meter{margin:10px 0 4px}.mini-ui .meter i{background:var(--c)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.tot b{color:var(--ink);font:800 20px/1 "Bricolage Grotesque",sans-serif}
+.step .acoes{margin-top:8px}
 
 /* blocos de recurso com tela de exemplo */
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
@@ -154,7 +158,7 @@ section.bloco{padding:104px 0}
 .av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:12px;font-weight:800;color:var(--brand-ink);flex:none}
 .lin{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
 .lin:first-of-type{border-top:0}
-.lin > span{display:flex;align-items:center;gap:10px;min-width:0}.lin > span > span:not(.av){display:block}
+.lin > span{display:flex;align-items:center;gap:10px;min-width:0}.lin > span > span:not(.av){display:block}.lin > span:not(:has(.av)){display:block}
 .lin small{color:var(--mute);font-size:13px;display:block}
 .lin em{font-style:normal;font-weight:700;white-space:nowrap}
 .acerto{margin-top:14px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--brand) 16%,transparent);display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
@@ -224,7 +228,7 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none;font-weight:600}
 @media (max-width:1020px){.top nav{display:none}}
 @media (max-width:899px){
   section.bloco{padding:80px 0}
-  .dores{grid-template-columns:1fr}
+  .tres{grid-template-columns:1fr}
   .duo,.painel{grid-template-columns:1fr;gap:36px}
   .duo.inv .txt{order:0}
   .grade{grid-template-columns:1fr}
@@ -276,7 +280,7 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none;font-weight:600}
 <circle cx="340" cy="350" r="15" fill="#fff" stroke="#0f1b33" stroke-width="9"/></g></svg>
     Tudo Quitado
   </a>
-  <nav aria-label="Seções"><a href="#familia">Família</a><a href="#filhos">Filhos</a><a href="#recursos">Recursos</a><a href="#assinar">Preços</a></nav>
+  <nav aria-label="Seções"><a href="#familia">Família</a><a href="#vida">Filhos e renda</a><a href="#painel">Privacidade</a><a href="#assinar">Preços</a></nav>
   <a class="mini sai" href="app.html?entrar">Entrar</a>
   <a class="mini forte" href="#assinar">Assine agora</a>
 </div></header>
@@ -309,70 +313,59 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none;font-weight:600}
   <div class="steps">
     <div class="step hero on" data-step="-1"><div class="wrap" style="width:100%"><div class="card">
       <h1>Seu mês,<br>quitado.</h1>
-      <p>Contas da casa, cartões, filhos e a divisão com quem mora com você, num painel só. <b>Lembrete no celular antes de cada vencimento</b> e a família inteira no mesmo plano.</p>
-      <div class="acoes"><a class="btn btn-g" href="#assinar">Começar 7 dias grátis</a><a class="btn btn-o" href="#dores">Ver como funciona</a></div>
-      <p class="nota">Depois, R$ 9,90 por mês. Sem senha de banco: seus dados ficam no seu Google Drive.</p>
-      <div class="desce"><i></i>Role e veja um mês sendo pago</div>
+      <p>Chega de juros por esquecer um boleto, de discussão sobre quem pagou a luz e de não saber quanto os filhos custam. <b>As contas da casa e da família num painel só</b>, com lembrete no celular.</p>
+      <div class="acoes"><a class="btn btn-g" href="#assinar">Começar 7 dias grátis</a></div>
+      <p class="nota">Depois, R$ 9,90 por mês para a família toda. Sem senha de banco.</p>
+      <div class="desce"><i></i>Role e veja um mês sendo quitado</div>
     </div></div></div>
 
     <div class="step" data-step="0"><div class="wrap" style="width:100%"><div class="card">
-      <div class="tag"><i style="background:var(--fixa)"></i>Contas fixas</div>
-      <h2>O que vence todo mês, num anel só.</h2>
-      <p>Aluguel, luz, internet, escola. Marcou como pago, o anel avança. IPVA e IPTU podem repetir todo ano.</p>
-      <div class="item"><div><b>Luz</b><span>Valor muda todo mês: você confirma ao pagar</span></div><em class="pago">R$ 186 pago</em></div>
+      <div class="tag"><i style="background:var(--fixa)"></i>Contas da casa</div>
+      <h2>Nunca mais pague juros por esquecer.</h2>
+      <p>Aluguel, luz, internet, escola, até IPVA e IPTU. O celular avisa às 9h, um dia antes e no dia de cada vencimento.</p>
+      <div class="item"><div><b>Luz vence amanhã</b><span>Lembrete das 9h no seu celular</span></div><em>R$ 220</em></div>
     </div></div></div>
 
     <div class="step" data-step="1"><div class="wrap" style="width:100%"><div class="card">
-      <div class="tag"><i style="background:var(--cartao)"></i>Cartões</div>
-      <h2>Cada compra na fatura certa.</h2>
-      <p>O Tudo Quitado usa o dia de fechamento de cada cartão. E se você parcelou algo para alguém, ele lembra quem te deve.</p>
-      <div class="item"><div><b>Fone parcelado para a Ana</b><span>Parcela 3 de 10, entra na fatura de janeiro</span></div><em>R$ 89</em></div>
+      <div class="tag"><i style="background:var(--cartao)"></i>Família</div>
+      <h2>Quem pagou o quê? O app responde.</h2>
+      <p>Dividam as contas do jeito de vocês, meio a meio ou 60 e 40. Cada um marca o que pagou no próprio celular, e no fim do mês o acerto já está feito.</p>
+      <div class="item"><div><b>Acerto de dezembro</b><span>Ana deve para José</span></div><em>R$ 202</em></div>
     </div></div></div>
 
     <div class="step" data-step="2"><div class="wrap" style="width:100%"><div class="card">
-      <div class="tag"><i style="background:var(--fin)"></i>Financiamentos</div>
-      <h2>Manda o PDF do banco. Pronto.</h2>
-      <p>As parcelas entram sozinhas, com quantas faltam e quando o financiamento termina.</p>
-      <div class="item"><div><b>Carro</b><span>Parcela 18 de 48, termina em dez/2029</span></div><em class="pago">R$ 1.240 pago</em></div>
+      <div class="tag"><i style="background:var(--pensao)"></i>Filhos</div>
+      <h2>Quanto custa cada filho?</h2>
+      <p>Escola, saúde, atividades e pensão, paga ou recebida. Por mês e por ano, filho por filho, com os gastos de janeiro já previstos.</p>
+      <div class="item"><div><b>João, 7 anos</b><span>Cerca de R$ 17.005 por ano</span></div><em>R$ 1.417/mês</em></div>
     </div></div></div>
 
     <div class="step" data-step="3"><div class="wrap" style="width:100%"><div class="card">
-      <div class="tag"><i style="background:var(--pensao)"></i>Pensão</div>
-      <h2>Paga ou recebe? Acompanha o mínimo.</h2>
-      <p>Defina a porcentagem uma vez. Quando o salário mínimo muda, o valor se atualiza sozinho e entra no custo do filho.</p>
-      <div class="item"><div><b>Pensão do João</b><span>30% do salário mínimo</span></div><em class="pago">pago</em></div>
+      <div class="tag"><i style="background:var(--fin)"></i>Cartão</div>
+      <h2>A fatura sem susto.</h2>
+      <p>Cada compra cai na fatura certa, pelo dia de fechamento. Parcelou algo para alguém? O app lembra quem te deve.</p>
+      <div class="item"><div><b>Fone parcelado para a Ana</b><span>Parcela 3 de 10, na fatura de janeiro</span></div><em>R$ 89</em></div>
     </div></div></div>
 
     <div class="step final" data-step="4"><div class="wrap" style="width:100%"><div class="card">
       <h2>Tudo pago.<br>Mês quitado.</h2>
-      <p style="margin-top:20px">Com o Tudo Quitado, todo mês termina assim.</p>
+      <p style="margin-top:20px">Com o Tudo Quitado, todo mês termina assim. Para você e para quem divide a casa com você.</p>
+      <div class="acoes"><a class="btn btn-g" href="#assinar">Quero começar</a></div>
     </div></div></div>
   </div>
 </div>
-
 <div class="solido">
 
-  <section class="bloco" id="dores"><div class="wrap">
-    <div class="tit"><span class="eyebrow">Feito para a vida real</span><h2>Se alguma dessas já aconteceu com você, o Tudo Quitado resolve.</h2></div>
-    <div class="dores">
-      <div class="dor"><q>Esqueci o boleto e paguei juros.</q><p>Você recebe <b>um aviso no celular às 9h</b>, um dia antes e no dia de cada vencimento, mesmo com o app fechado.</p></div>
-      <div class="dor"><q>Quem pagou a luz? Quanto eu te devo?</q><p>Defina quanto cada um paga. O Tudo Quitado anota <b>quem pagou o quê</b> e mostra quem deve quanto para quem.</p></div>
-      <div class="dor"><q>Quanto o nosso filho custa, afinal?</q><p>Escola, saúde, atividades e pensão de cada filho, <b>por mês e por ano</b>, num cartão só.</p></div>
-      <div class="dor"><q>Meu ganho muda todo dia.</q><p>Lance quanto entrou no dia e veja <b>quanto ainda precisa ganhar por dia</b> para fechar as contas do mês.</p></div>
-      <div class="dor"><q>A fatura veio maior do que eu esperava.</q><p>Cada compra cai na <b>fatura certa</b>, pelo dia de fechamento, inclusive o que você parcelou para alguém.</p></div>
-      <div class="dor"><q>IPVA, IPTU e matrícula sempre me pegam de surpresa.</q><p>Cadastre uma vez as contas que <b>repetem todo ano</b> e elas aparecem no mês certo, com aviso antes.</p></div>
-    </div>
-  </div></section>
-
-  <section class="bloco" id="familia" style="padding-top:0"><div class="wrap duo">
+  <section class="bloco" id="familia"><div class="wrap duo">
     <div class="txt">
       <span class="eyebrow">Plano família</span>
       <h2>Você e sua família no mesmo plano.</h2>
-      <p>Chega de print no grupo e de discussão sobre quem pagou o quê. Cada um entra com o próprio celular, vê as mesmas contas e marca o que pagou.</p>
+      <p>Chega de print no grupo e de planilha que só um atualiza. Cada pessoa entra com o próprio celular, vê as mesmas contas e marca o que pagou.</p>
       <ul class="lista">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Até 4 pessoas convidadas</b>, sem pagar nada a mais.</div></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Divisão do jeito de vocês:</b> meio a meio, 60 e 40, ou cada conta de um.</div></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Acerto no fim do mês:</b> o app mostra quem deve quanto para quem.</div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Acerto pronto no fim do mês:</b> quem deve quanto para quem.</div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Os filhos também divididos:</b> a parte de cada um, filho por filho.</div></li>
       </ul>
       <a class="btn btn-g" href="#assinar">Começar com a minha família</a>
     </div>
@@ -387,57 +380,24 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none;font-weight:600}
     </div>
   </div></section>
 
-  <section class="bloco" id="filhos" style="padding-top:0"><div class="wrap duo inv">
-    <div class="txt">
-      <span class="eyebrow">Filhos</span>
-      <h2>Controle os custos dos filhos.</h2>
-      <p>Saiba de verdade quanto cada filho custa, e se prepare para os gastos que só aparecem uma vez por ano.</p>
-      <ul class="lista">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Gastos com um toque:</b> mensalidade, transporte, plano de saúde, inglês, esporte, mesada.</div></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Os gastos do ano no mês certo:</b> matrícula, material, uniforme, festa de aniversário, colônia de férias.</div></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Pensão, paga ou recebida,</b> ligada ao filho e atualizada com o salário mínimo.</div></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Divisão entre os pais</b> já calculada, filho por filho.</div></li>
-      </ul>
-      <a class="btn btn-g" href="#assinar">Quero controlar os gastos</a>
-    </div>
-    <div class="ui" aria-label="Exemplo do custo de um filho">
-      <div class="ui-h"><span><b>João</b> <small>· 7 anos</small></span><span class="pill">1 de 2 filhos</span></div>
-      <div class="big num">R$ 1.417 <small style="font:600 15px Manrope,sans-serif;color:var(--mute)">por mês</small></div>
-      <small style="color:var(--mute);font-size:14px">cerca de R$ 17.005 por ano, já descontando a pensão recebida</small>
-      <span class="sec-l">Todo mês</span>
-      <div class="lin"><span>Mensalidade escolar</span><em class="num">R$ 1.200</em></div>
-      <div class="lin"><span>Plano de saúde</span><em class="num">R$ 310</em></div>
-      <div class="lin"><span>Curso de inglês</span><em class="num">R$ 280</em></div>
-      <div class="lin"><span>Pensão<small>recebida</small></span><em class="num pago">− R$ 522,90</em></div>
-      <span class="sec-l">Uma vez por ano</span>
-      <div class="lin"><span>Matrícula<small>janeiro</small></span><em class="num">R$ 1.800</em></div>
-    </div>
-  </div></section>
-
-  <section class="bloco" id="renda" style="padding-top:0"><div class="wrap duo">
-    <div class="txt">
-      <span class="eyebrow">Ganho variável</span>
-      <h2>Ganha diferente todo dia?</h2>
-      <p>Motorista de app, taxista, vendedor, autônomo: lance o que entrou no dia e veja na hora se o mês vai fechar. Tem salário fixo? Cadastre uma vez e pronto.</p>
-      <a class="btn btn-o" href="#assinar">Testar 7 dias grátis</a>
-    </div>
-    <div class="ui" aria-label="Exemplo de ganhos variáveis">
-      <div class="ui-h"><b>Ganhos do dia a dia · dezembro</b></div>
-      <div class="st4"><div><small>Ganho no mês</small><b class="num">R$ 2.340</b></div><div><small>Média por dia</small><b class="num">R$ 195</b></div><div><small>Dias trabalhados</small><b class="num">12</b></div><div><small>Previsão do mês</small><b class="num">R$ 4.485</b></div></div>
-      <div class="meter"><i style="width:73%"></i></div>
-      <p style="margin:0;color:var(--mute)">Para pagar as contas de dezembro faltam <b style="color:var(--ink)">R$ 860</b>: cerca de <b style="color:var(--ink)">R$ 78 por dia</b> nos 11 dias de trabalho que restam.</p>
-    </div>
-  </div></section>
-
-  <section class="bloco" id="recursos" style="padding-top:0"><div class="wrap">
-    <div class="tit"><h2>E mais tudo o que a casa precisa.</h2></div>
-    <div class="grade">
-      <div style="--c:var(--warn)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><h3>Lembrete no celular</h3><p>Às 9h, um dia antes e no dia de cada vencimento. Sem depender do banco nem da agenda.</p></div>
-      <div style="--c:var(--pensao)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><h3>Objetivos</h3><p>Viagem, reserva, carro novo. Diga quanto e até quando, e veja quanto guardar por mês.</p></div>
-      <div style="--c:var(--fixa)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg><h3>Fechamento do mês</h3><p>No começo do mês, o resumo do anterior. Pagou tudo? Compartilhe a conquista.</p></div>
-      <div style="--c:var(--fin)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v5h5M6 3h8l5 5v13H6z"/></svg><h3>Financiamento por PDF</h3><p>Mande o arquivo do banco e todas as parcelas entram com o cronograma.</p></div>
-      <div style="--c:var(--cartao)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><h3>Quem te deve</h3><p>Emprestou o cartão? O app lembra cada parcela de terceiros e quem precisa te pagar.</p></div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg><h3>Celular e computador</h3><p>Vira app no celular, funciona sem internet e fica igual em todos os aparelhos.</p></div>
+  <section class="bloco" id="vida" style="padding-top:0"><div class="wrap">
+    <div class="tit"><span class="eyebrow">Para cada jeito de viver</span><h2>Do jeito que a sua casa funciona.</h2></div>
+    <div class="tres">
+      <article class="c3" style="--c:var(--pensao)">
+        <h3>Tem filhos</h3>
+        <p>O custo de cada um, por mês e por ano. Matrícula, material e uniforme aparecem no mês certo.</p>
+        <div class="ui mini-ui"><div class="lin"><span>Mensalidade escolar</span><em class="num">R$ 1.200</em></div><div class="lin"><span>Plano de saúde</span><em class="num">R$ 310</em></div><div class="lin"><span>Pensão<small>recebida</small></span><em class="num pago">− R$ 522,90</em></div><div class="tot"><span>João custa</span><b class="num">R$ 1.417/mês</b></div></div>
+      </article>
+      <article class="c3" style="--c:var(--warn)">
+        <h3>Ganha por dia</h3>
+        <p>Motorista de app, taxista, vendedor, autônomo: lance o que entrou e veja quanto ainda falta.</p>
+        <div class="ui mini-ui"><div class="lin"><span>Ganho no mês</span><em class="num">R$ 2.340</em></div><div class="lin"><span>Média por dia</span><em class="num">R$ 195</em></div><div class="meter"><i style="width:73%"></i></div><div class="tot"><span>Faltam por dia</span><b class="num">R$ 78</b></div></div>
+      </article>
+      <article class="c3" style="--c:var(--fixa)">
+        <h3>Tem contas do ano</h3>
+        <p>IPVA, IPTU, seguro, anuidade. Cadastre uma vez e elas voltam todo ano, com aviso antes.</p>
+        <div class="ui mini-ui"><div class="lin"><span>IPTU<small>fevereiro</small></span><em class="num">R$ 1.240</em></div><div class="lin"><span>IPVA<small>março</small></span><em class="num">R$ 1.800</em></div><div class="lin"><span>Seguro do carro<small>agosto</small></span><em class="num">R$ 2.100</em></div><div class="tot"><span>Repete todo ano</span><b>3 contas</b></div></div>
+      </article>
     </div>
   </div></section>
 
@@ -450,11 +410,14 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none;font-weight:600}
       <span class="eyebrow">Seus dados ficam com você</span>
       <h2>Sem senha de banco. Sem planilha.</h2>
       <p>Você cadastra, você controla. Tudo fica numa planilha no <b style="color:var(--ink)">seu</b> Google Drive, e nem quem criou o Tudo Quitado consegue ver as suas contas.</p>
+      <ul class="lista">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Funciona sem internet</b> e fica igual no celular e no computador.</div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Objetivos:</b> viagem, reserva, carro novo, com quanto guardar por mês.</div></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Financiamento pelo PDF do banco</b> e fechamento do mês para compartilhar.</div></li>
+      </ul>
       <div class="notif" role="img" aria-label="Exemplo de lembrete no celular: Luz vence amanhã, R$ 220"><img src="icone-contas-192.png" alt=""><div><b>Luz vence amanhã</b><span>Luz R$ 220,00 · Internet R$ 120,00</span></div><small>9:00</small></div>
-      <p style="font-size:15px;margin-top:18px">Telas reais do app, com valores de exemplo. Detalhes na <a href="privacidade.html" style="font-weight:700;color:var(--ink)">política de privacidade</a>.</p>
     </div>
   </div></section>
-
   <section class="bloco" id="assinar"><div class="wrap">
     <div class="tit centro-t" style="text-align:center"><span class="eyebrow">Assine agora</span><h2>Comece hoje. Os primeiros 7 dias são por nossa conta.</h2><p class="centro-t">Um plano só, com tudo incluído e a família junto.</p></div>
     <div class="planos">
