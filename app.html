@@ -201,6 +201,12 @@ body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left)
 [data-loading] .tile>:not(header),[data-loading] .card>*{visibility:hidden}
 [data-loading] .tile::before,[data-loading] .card::before{content:"";position:absolute;left:20px;right:20px;top:60px;height:56px;border-radius:8px;background:linear-gradient(90deg,var(--surface-2) 25%,var(--surface-3) 50%,var(--surface-2) 75%);background-size:200% 100%;animation:sk 1.3s infinite linear}
 @keyframes sk{to{background-position:-200% 0}}
+.bvfundo{position:fixed;inset:0;z-index:90;background:rgba(10,15,30,.55);display:grid;place-items:center;padding:20px}
+.bvcard{background:var(--surface);color:var(--ink);border-radius:22px;padding:26px 24px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.bvcard h2{margin:0 0 10px;font-size:var(--t-28);letter-spacing:-.02em}.bvcard p{margin:0 0 10px;line-height:1.5}
+.bvacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.linkbt{background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+body.travado{overflow:hidden}.bvacts button{flex:1;min-height:46px}
 .t-div{grid-column:span 8}.com-div .t-next{grid-row:span 3}
 .dvp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 14px}
 .dvp>div{min-width:0;padding:14px 16px;border-radius:14px;background:var(--fill,rgba(127,127,127,.08))}
@@ -696,8 +702,9 @@ label.chk{display:flex;width:auto;height:auto;min-height:40px;padding:0;border:0
     <div class="acts" style="flex-wrap:wrap"><input id="dvEmail" type="email" inputmode="email" autocomplete="email" placeholder="email@gmail.com" style="flex:1;min-width:200px"><button type="button" class="sm" id="dvOk">Dividir</button></div>
     <ul class="flist" id="dvLista" style="margin-top:8px"></ul></div>
   <div class="sec" id="secPlano" hidden><h3>Seu plano</h3><p id="plTxt"></p>
-    <div class="acts" id="plAss" hidden style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="sm primary" data-assinar="anual">Assinar por R$ 79,90 por ano</button><button type="button" class="sm" data-assinar="mensal">R$ 9,90 por mês</button></div>
-    <p class="mute" id="plInc" hidden style="margin-top:8px">O Plus inclui a divisão de contas do casal e o painel dividido com outra pessoa. Cancele quando quiser.</p></div>
+    <div class="acts" id="plAss" hidden style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="sm primary" data-assinar="mensal" id="plMen">Assinar por R$ 9,90 por mês</button><button type="button" class="sm" data-assinar="anual" id="plAnu">R$ 79,90 por ano</button></div>
+    <div class="acts" id="plCanc" hidden style="margin-top:8px"><button type="button" class="sm ghost" id="plCancBt">Cancelar assinatura</button></div>
+    <p class="mute" id="plInc" hidden style="margin-top:8px">Tudo incluído: contas, cartões, objetivos, divisão do casal e painel dividido. Cancele quando quiser.</p></div>
   <div class="sec" id="secAdmin" hidden><h3>Admin</h3><p>Veja quem usa o Tudo Quitado, quem está no teste e quem paga, e dê acesso grátis para quem você quiser.</p><a class="sm btnlink" href="admin.html">Abrir admin</a></div>
   <div class="sec" id="secAbrirDiv" hidden><h3>Painel dividido com você</h3><p id="adTxt">Se alguém dividiu um painel do Tudo Quitado com você, abra aqui. Seu próprio painel continua guardado.</p><div class="acts"><button type="button" class="sm" id="adAbrir">Abrir painel dividido</button><button type="button" class="sm ghost" id="adMeu" hidden>Voltar para o meu painel</button></div></div>
 </div>
@@ -707,7 +714,7 @@ label.chk{display:flex;width:auto;height:auto;min-height:40px;padding:0;border:0
   <p class="pint">Entre com sua conta Google. O painel cria a planilha "Tudo Quitado - dados" no seu Google Drive e salva tudo lá, igual no celular e no computador.</p>
   <button type="button" class="gbtn" id="gEntrar"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
   <p class="pnota">O painel só enxerga a planilha que ele mesmo criar. O resto do seu Drive continua fechado para ele. <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
-  <details class="palt"><summary>Prefiro conectar uma planilha com Apps Script</summary>
+  <details class="palt" hidden><summary>Prefiro conectar uma planilha com Apps Script</summary>
   <ol class="passos">
     <li>Crie uma planilha nova no Google Planilhas, com qualquer nome.</li>
     <li>Na planilha, abra <b>Extensões → Apps Script</b>, apague o que estiver lá e cole o código.<br><button type="button" class="sm" id="cpCode"><i data-ic="file"></i>Copiar código</button></li>
@@ -721,7 +728,7 @@ label.chk{display:flex;width:auto;height:auto;min-height:40px;padding:0;border:0
   <p class="pmsg" id="pMsg" role="status"></p>
   <div class="acts"><button type="button" class="primary" id="pCon">Conectar planilha</button></div>
   </details>
-  <div class="acts" style="margin-top:14px"><button type="button" class="ghost" id="pLocal">Usar só neste aparelho</button></div>
+  <div class="acts" style="margin-top:14px" hidden><button type="button" class="ghost" id="pLocal">Usar só neste aparelho</button></div>
 </div>
 <script type="text/plain" id="gsCode">// Tudo Quitado: guarda os dados do painel nesta planilha.
 // 1) Troque a senha abaixo por uma só sua.  2) Implantar > Nova implantação > App da Web
@@ -830,6 +837,10 @@ const metas=()=>docs.filter(d=>d.k==='meta');
 const API='https://tudoquitado-api.joseigorfartura.workers.dev';
 const cfgCasal=()=>docs.find(d=>d.id==='cfg-casal')||null;
 const plusOff=()=>{const me=LS.get('mc-me',{});return modo==='google'&&!!me.email&&me.ativo===false};
+// sem plano grátis: no teste precisa do cartão cadastrado; sem assinatura depois do teste, o app fica bloqueado
+const travaMotivo=()=>{const me=LS.get('mc-me',{});if(modo!=='google'||!me.email||me.admin||me.plano==='cortesia')return null;
+  if(me.ativo===false)return 'fim';const st=me.assinatura&&me.assinatura.status;
+  if(me.plano==='teste'&&!st&&Date.now()-(LS.get('mc-assinou',0)||0)>1800000)return 'cartao';return null};
 const casal=()=>{if(plusOff())return null;const c=cfgCasal();return c&&c.on&&c.nomes&&c.nomes[0]&&c.nomes[1]?c:null};
 const pctA=b=>typeof b.div==='number'?b.div:50;
 const euIdx=()=>LS.get('mc-eu',0)===1?1:0;
@@ -1020,16 +1031,21 @@ const BADGES=[
 const VIEWS={geral:'Visão geral',contas:'Contas',avisos:'Avisos',entradas:'Entradas',objetivos:'Objetivos',cartao:'Cartão de crédito'};
 function renderAvisos(){
   const p=pendencias(),urg=p.filter(x=>x.cls==='atraso'||x.cls==='hoje').length;
-  $('#nAvisos').textContent=p.length||'';$('#nContas').textContent='';
+  const me0=LS.get('mc-me',{}),nPlus=modo==='google'&&me0.plano==='teste'&&me0.ate&&Math.ceil((me0.ate-Date.now())/864e5)<=3?1:0;
+  $('#nAvisos').textContent=(p.length+nPlus)||'';$('#nContas').textContent='';
   if(aba!=='avisos')return;
   const ym0=curYm(),extra=[];
   for(const b of fins()){const f=finInfo(b);if(f.ultimo&&f.falta>0&&mDiff(ym0,f.ultimo)<=1&&mDiff(ym0,f.ultimo)>=0)extra.push({tit:'Financiamento '+b.nome,txt:'Faltam '+(mDiff(ym0,f.ultimo)+1)+(mDiff(ym0,f.ultimo)?' parcelas':' parcela')+', termina em '+mesCurto(f.ultimo),v:f.falta})}
   for(const b of cartoes()){if(!b.fech)continue;const t=hoje();let d=new Date(t.getFullYear(),t.getMonth(),b.fech);if(d<t&&dias(d,t)!==0)d=new Date(t.getFullYear(),t.getMonth()+1,b.fech);const n=dias(d,t);if(n>=0&&n<=3)extra.push({tit:'Fatura '+b.nome+' fecha '+(n===0?'hoje':n===1?'amanhã':'em '+n+' dias'),txt:'Compras depois disso vão para a próxima fatura',v:null})}
   for(const o of metas()){const pl=plano(o);if(!pl.ok&&o.prazo&&!pl.late&&pl.meses<=1)extra.push({tit:'Objetivo '+o.nome,txt:'Prazo em '+mesCurto(o.prazo)+', faltam '+brl(pl.falta),v:null})}
+  {const me=LS.get('mc-me',{}),a=me.assinatura||{},n=me.ate?Math.ceil((me.ate-Date.now())/864e5):99;
+   if(modo==='google'&&me.plano==='teste'&&n>=0&&n<=3){const q=n===0?'hoje':n===1?'amanhã':'em '+n+' dias';
+     extra.unshift(a.status==='agendada'?{tit:'Primeira cobrança do plano '+q,txt:'R$ '+(a.ciclo==='anual'?'79,90':'9,90')+'. Não quer continuar? Cancele em Ajustes, em "Seu plano"',v:null,kind:'plus'}
+       :{tit:'Seu teste grátis acaba '+q,txt:'Para continuar usando o Tudo Quitado, assine em Ajustes',v:null,kind:'plus'})}}
   $('#avRes').textContent=p.length?(urg?urg+(urg===1?' conta pede atenção hoje':' contas pedem atenção hoje'):p.length+(p.length===1?' aviso nos próximos dias':' avisos nos próximos dias')):'Tudo em dia';
   $('#avSub').textContent='Avisando com '+aviso+(aviso===1?' dia':' dias')+' de antecedência';
   const item=x=>{const val=x.v!=null?`<span class="num">${brl(x.v)}</span>`:'';
-    const act=x.kind==='conta'||x.kind==='receber'?`<button class="icon sm" data-pay="${esc(x.bid)}" data-ym="${x.ym}" aria-label="Marcar ${esc(x.tit)} como ${x.kind==='receber'?'recebida':'paga'}" title="Marcar como ${x.kind==='receber'?'recebida':'paga'}">${ic('check')}</button>`:x.kind==='cobrar'?`<a class="sm btnlink" href="#cartao">Ver</a>`:'';
+    const act=x.kind==='plus'?`<button class="sm btnlink" type="button" data-abreplano>Ver plano</button>`:x.kind==='conta'||x.kind==='receber'?`<button class="icon sm" data-pay="${esc(x.bid)}" data-ym="${x.ym}" aria-label="Marcar ${esc(x.tit)} como ${x.kind==='receber'?'recebida':'paga'}" title="Marcar como ${x.kind==='receber'?'recebida':'paga'}">${ic('check')}</button>`:x.kind==='cobrar'?`<a class="sm btnlink" href="#cartao">Ver</a>`:'';
     return`<li class="fi c-${x.cls||'ok'}"><div><b>${esc(x.tit)}</b><small><span class="st">${esc(x.txt)}</span>${x.d?' · '+fmtD(x.d):''}</small></div><div class="rt">${val}${act}</div></li>`};
   const G=[['Atrasadas','var(--neg)',p.filter(x=>x.cls==='atraso')],['Hoje','var(--warn)',p.filter(x=>x.cls==='hoje')],['Próximos dias','var(--brand)',p.filter(x=>x.cls==='perto')],['Bom saber','var(--neu)',extra]];
   const h=G.filter(g=>g[2].length).map(([t,c,xs])=>`<div class="avgrp" style="--c:${c}"><h2><i></i>${t}</h2><div class="card"><ul class="flist">${xs.map(item).join('')}</ul></div></div>`).join('');
@@ -1080,17 +1096,43 @@ async function assinar(plano,btn){const t=gToken();if(!t){gEntrar();return}btn.d
   try{const r=await fetch(API+'/assinar',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({plano,volta:location.pathname})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.link)throw new Error(j.erro||'tente de novo');location.href=j.link}
   catch(e){toast('Não consegui abrir o pagamento: '+e.message);btn.disabled=false}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-assinar]');if(b)assinar(b.dataset.assinar,b)});
-if(/[?&]assinou=1\b/.test(location.search)){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>toast('Pagamento enviado! O Plus é liberado assim que o Asaas confirmar, em geral em poucos minutos.'),800);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-assinar]');if(b)assinar(b.dataset.assinar,b);if(e.target.closest('[data-abreplano]'))$('#btnAjustes').click()});
+if(/[?&]assinou=1\b/.test(location.search)){LS.set('mc-assinou',Date.now());history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>toast('Cartão cadastrado! A liberação leva alguns minutos, assim que o Asaas confirmar.'),800);
   [8000,30000,90000].forEach(ms=>setTimeout(()=>{meCheck.f=0;meCheck()},ms))}
+async function cancelarPlus(){const t=gToken();if(!t){gEntrar();return}
+  try{const r=await fetch(API+'/cancelar',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.erro||'tente de novo');toast('Assinatura cancelada. Nada mais será cobrado.');meCheck.f=0;await meCheck()}
+  catch(e){toast('Não consegui cancelar: '+e.message)}}
+$('#plCancBt').addEventListener('click',e=>confirmar(e.currentTarget,cancelarPlus,'Confirmar cancelamento'));
+function boasVindas(){const mot=travaMotivo(),velho=document.querySelector('.bvfundo');
+  if(!mot){if(velho)velho.remove();document.body.classList.remove('travado');return}
+  if(velho&&velho.dataset.mot===mot)return;if(velho)velho.remove();
+  const me=LS.get('mc-me',{}),fim=me.ate?new Date(me.ate).toLocaleDateString('pt-BR',{day:'numeric',month:'long'}):'';
+  const d=document.createElement('div');d.className='bvfundo';d.dataset.mot=mot;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','bvTit');
+  d.innerHTML=mot==='cartao'
+    ?`<div class="bvcard"><h2 id="bvTit">Vamos começar!</h2><p>Você tem <b>14 dias grátis</b> para usar o Tudo Quitado completo.</p>${(me.ate-Date.now())>864e5?`<p>Para liberar, cadastre o cartão. A primeira cobrança, de <b>R$ 9,90 por mês</b>, só acontece em <b>${fim}</b>. Antes disso a gente te avisa, e você pode cancelar com um toque, sem pagar nada.</p>`:`<p>Seu teste termina em ${fim}. Para continuar, cadastre o cartão: a primeira cobrança, de <b>R$ 9,90 por mês</b>, acontece agora.</p>`}<div class="bvacts"><button type="button" class="primary" data-assinar="mensal">Cadastrar cartão e começar</button></div><p class="mute" style="margin:12px 0 0;font-size:var(--t-12)">Prefere o anual? <button type="button" class="linkbt" data-assinar="anual">R$ 79,90 por ano</button> · <button type="button" class="linkbt" data-bvsair>Sair desta conta</button></p></div>`
+    :`<div class="bvcard"><h2 id="bvTit">${me.plano==='vencido'?'Sua assinatura venceu':'Seu teste grátis acabou'}</h2><p>Para continuar usando o Tudo Quitado, assine o plano. Suas contas continuam guardadas na sua planilha do Google Drive.</p><div class="bvacts"><button type="button" class="primary" data-assinar="mensal">Assinar por R$ 9,90 por mês</button><button type="button" class="ghost" data-assinar="anual">R$ 79,90 por ano</button></div><p class="mute" style="margin:12px 0 0;font-size:var(--t-12)">Já pagou? A liberação leva alguns minutos. <button type="button" class="linkbt" data-bvatual>Verificar de novo</button> · <button type="button" class="linkbt" data-bvsair>Sair desta conta</button></p></div>`;
+  document.body.appendChild(d);document.body.classList.add('travado');
+  d.addEventListener('click',e=>{if(e.target.closest('[data-bvsair]'))$('#plTrocar').click();if(e.target.closest('[data-bvatual]')){meCheck.f=0;meCheck()}});
+  setTimeout(()=>{const f=d.querySelector('[data-assinar]');if(f)f.focus()},50)}
 async function meCheck(){if(API.startsWith('__')||modo!=='google'||meCheck.f)return;const t=gToken();if(!t)return;meCheck.f=1;
-  try{const r=await fetch(API+'/me',{headers:{Authorization:'Bearer '+t}});if(r.ok){LS.set('mc-me',await r.json());ajustesEstado()}else meCheck.f=0}catch(e){meCheck.f=0}}
+  try{const r=await fetch(API+'/me',{headers:{Authorization:'Bearer '+t}});if(r.ok){LS.set('mc-me',await r.json());render()}else meCheck.f=0}catch(e){meCheck.f=0}}
 function ajustesEstado(){const g=LS.get('mc-g',{}),gm=modo==='google';
   const me=LS.get('mc-me',{});$('#secAdmin').hidden=!(gm&&me.admin);if(gm)meCheck();
   const temPl=gm&&!API.startsWith('__')&&!!me.email;$('#secPlano').hidden=!temPl;
   if(temPl){const dt=ms=>new Date(ms).toLocaleDateString('pt-BR',{day:'numeric',month:'long'}),dias=ms=>Math.max(0,Math.ceil((ms-Date.now())/864e5));
-    $('#plTxt').textContent=me.plano==='admin'?'Você é o administrador: tudo liberado.':me.plano==='cortesia'?'Você tem acesso Plus de cortesia. Tudo liberado.':me.plano==='pago'?'Plus ativo até '+dt(me.ate)+'. A renovação é automática.':me.plano==='teste'?'Teste grátis do Plus: falta'+(dias(me.ate)===1?' 1 dia':'m '+dias(me.ate)+' dias')+' (até '+dt(me.ate)+').':'Seu acesso Plus terminou. Suas contas continuam aqui; assine o Plus para voltar a dividir as contas do casal.';
-    const ass=!['admin','cortesia','pago'].includes(me.plano);$('#plAss').hidden=!ass;$('#plInc').hidden=!ass}
+    const a=me.assinatura||{},st=a.status,vl=a.ciclo==='anual'?'R$ 79,90':'R$ 9,90',nm=a.ciclo==='anual'?'anual':'mensal',falta=n=>'falta'+(n===1?' 1 dia':'m '+n+' dias');
+    const noTeste=me.plano==='teste'&&dias(me.ate)>1;
+    $('#plTxt').textContent=me.plano==='admin'?'Você é o administrador: tudo liberado.':me.plano==='cortesia'?'Você tem acesso de cortesia. Tudo liberado, sem cobrança.'
+      :st==='agendada'?'Plano '+nm+' confirmado. Até '+dt(me.ate)+' é grátis; a primeira cobrança de '+vl+' acontece em '+dt(a.inicio||me.ate)+'. Não quer continuar? Cancele antes dessa data e não paga nada.'
+      :me.plano==='pago'?'Plano '+nm+' ativo até '+dt(me.ate)+'.'+(st==='cancelada'?' Assinatura cancelada: não haverá nova cobrança.':' A renovação é automática.')
+      :st==='cancelada'&&me.plano==='teste'?'Assinatura cancelada, nada será cobrado. Você pode usar até '+dt(me.ate)+'; depois disso o app pede uma nova assinatura.'
+      :me.plano==='teste'?'Teste grátis: '+falta(dias(me.ate))+' (até '+dt(me.ate)+').'
+      :'Seu acesso terminou. Assine para continuar usando.';
+    const ass=!['admin','cortesia'].includes(me.plano)&&st!=='agendada'&&!(me.plano==='pago'&&st!=='cancelada');
+    $('#plAss').hidden=!ass;$('#plInc').hidden=!ass;$('#plCanc').hidden=!(st==='agendada'||(st==='ativa'&&me.plano==='pago'));
+    $('#plMen').textContent=noTeste?'Cadastrar cartão: R$ 9,90/mês a partir de '+new Date(me.ate).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'Assinar por R$ 9,90 por mês';
+    $('#plAnu').textContent=noTeste?'ou R$ 79,90/ano':'R$ 79,90 por ano'}
   $('#boxGoogle').hidden=gm||!!(window.claude&&window.claude.use);
   $('#secDividir').hidden=!gm||!!g.dividido||plusOff();$('#secAbrirDiv').hidden=!gm;$('#adMeu').hidden=!g.dividido;
   $('#adTxt').textContent=g.dividido?'Você está vendo um painel que dividiram com você. O seu próprio painel continua guardado.':'Se alguém dividiu um painel do Tudo Quitado com você, abra aqui. Seu próprio painel continua guardado.'}
@@ -1215,7 +1257,7 @@ function render(){
   $('#pgTit').textContent=VIEWS[aba];
   $('#pgSub').textContent=aba==='geral'?new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):aba==='contas'?'Fixas, financiamentos, pensão, cartões e entradas':aba==='entradas'?'Salário, comissões e o que mais entrar':aba==='avisos'?'O que vence, o que atrasou e quem te deve':aba==='objetivos'?'Junte para o que importa':'Faturas e compras parceladas';
   $('#novo').innerHTML=ic('plus')+(aba==='cartao'?'Nova compra':aba==='entradas'?'Nova entrada':aba==='objetivos'?'Novo objetivo':'Nova conta');
-  renderFixas();renderSim();renderCartao();renderAlertas();renderJogo();renderGeral();renderEntradas();renderAvisos();renderObjetivos();renderOnb();ajustesEstado();renderDiv();
+  renderFixas();renderSim();renderCartao();renderAlertas();renderJogo();renderGeral();renderEntradas();renderAvisos();renderObjetivos();renderOnb();ajustesEstado();renderDiv();boasVindas();
 }
 
 const GRUPOS=[['fixa','conta','contas'],['fin','financiamento','financiamentos'],['pensao','pensão','pensões'],['cartao','fatura','faturas'],['entrada','entrada','entradas']];
