@@ -1819,7 +1819,7 @@ function premiar(antes,btn,extra){
 // formulários
 const CHIPS=[['Aluguel','Moradia'],['Condomínio','Moradia'],['Luz','Contas da casa'],['Água','Contas da casa'],['Internet','Contas da casa'],['Celular','Contas da casa'],['Plano de saúde','Saúde'],['Escola','Educação e lazer'],['Combustível','Transporte'],['Comissões','Outros']];
 const CHIPC=['Nubank','Itaú','Bradesco','Santander','Inter','C6','Caixa'];
-function fecharTudo(){['#frb','#fm','#ff','#fc','#fs','#fa','#fl','#fp','#fo','#fg','#fw','#fk','#fadd','#fmais'].forEach(s=>$(s).hidden=true);$('#drawer').hidden=true;$('#scrim').hidden=true;editId=null;compraId=null;sched=null;planilha=null;objId=null}
+function fecharTudo(){if(typeof rbParar==='function'&&!$('#frb').hidden)rbParar();['#frb','#fm','#ff','#fc','#fs','#fa','#fl','#fp','#fo','#fg','#fw','#fk','#fadd','#fmais'].forEach(s=>$(s).hidden=true);$('#drawer').hidden=true;$('#scrim').hidden=true;editId=null;compraId=null;sched=null;planilha=null;objId=null}
 function abrir(f,foco){fecharMenu();$('#drawer').hidden=false;$('#scrim').hidden=false;$(f).hidden=false;$('#drawer').scrollTop=0;setTimeout(()=>{try{$(foco).focus({preventScroll:true})}catch(e){}},80)}
 const temClaude=!!(window.claude&&window.claude.use);
 function abrirMenu(btn){
@@ -2615,6 +2615,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dica]');if
 // ===== Robô: lança contas, compras e pensões a partir de uma frase, sem IA =====
 const RB_NOME='Bolt';
 const rbN=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+const RB_NUM={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,duzentas:200,trezentos:300,trezentas:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900};
+function rbFal(t){t=(' '+t+' ').replace(/\bpor ?cento\b/g,'%');t=t.replace(/\bdia primeiro\b/g,'dia 1').replace(/\b(oi|ola|ei|e ai)?,? ?(bolt|bolts|bote|boot|volt|coach|bold)\b[,!.]?/g,' ');
+  const w=t.trim().split(' '),o=[];
+  for(let i=0;i<w.length;i++){if(!(w[i] in RB_NUM)&&w[i]!=='mil'){o.push(w[i]);continue}
+    let tot=0,cur=0,j=i,usou=0;
+    while(j<w.length){const x=w[j];if(x in RB_NUM){cur+=RB_NUM[x];usou++;j++}else if(x==='mil'){tot+=(cur||1)*1000;cur=0;usou++;j++}else if(x==='e'&&j+1<w.length&&(w[j+1] in RB_NUM||w[j+1]==='mil')&&usou){j++}else break}
+    const so1=usou===1&&(w[i]==='um'||w[i]==='uma'),prox=w[j]||'',ant=w[i-1]||'';
+    if(so1&&!/^(real|reais|mil|x|vezes|vez|parcela|parcelas|por|%)$/.test(prox)&&ant!=='dia'){o.push(w[i]);continue}
+    o.push(String(tot+cur));i=j-1}
+  return o.join(' ').replace(/(\d+) (reais|real) e (\d{1,2}) centavos?/g,(m,a,b,c)=>a+','+c.padStart(2,'0')+' reais').replace(/(\d+) virgula (\d{1,2})\b/g,'$1,$2').replace(/(\d+) por cento/g,'$1%').replace(/\s+/g,' ').trim()}
 const RB_CONTAS=[
   [/\b(luz|energia|light|enel)\b/,'Luz','casa'],[/\b(agua|cedae|saneamento)\b/,'Água','casa'],[/\b(internet|wi-?fi|fibra)\b/,'Internet','casa'],
   [/\baluguel\b/,'Aluguel','casa'],[/\bcondominio\b/,'Condomínio','casa'],[/\bgas\b/,'Gás','casa'],[/\biptu\b/,'IPTU','casa'],
@@ -2634,7 +2644,7 @@ function rbNums(txt){
     if(/mil/.test(suf))v=v*1000;out.vals.push({v,forte:!!m[1]||/reais|real|conto|pila/.test(suf)})}
   const f=out.vals.find(x=>x.forte)||out.vals[0];if(f)out.valor=f.v;return out}
 function rbLer(txt,d){
-  const t=rbN(txt),n=rbNums(t),c=casal(),r={};
+  const t=rbFal(rbN(txt)),n=rbNums(t),c=casal(),r={};
   if(/pensao/.test(t)||(n.pct&&/salario|minimo/.test(t)))r.tipo='pensao';
   else if(/financiamento|emprestimo|acordo|consorcio/.test(t))r.tipo='fin';
   else if(RB_COMPRA.test(t)||n.n>1||/\b(no|na) (cartao|credito|debito|pix)\b/.test(t))r.tipo='compra';
@@ -2645,7 +2655,10 @@ function rbLer(txt,d){
   if(!r.nome){const m=t.match(/\bconta (?:de |do |da )?([a-z ]{2,30}?)(?= de r\$| r\$| \d|,| no | na | dia |$)/);if(m&&!/^(de|do|da)$/.test(m[1]))r.nome=rbCap(m[1].trim())}
   {const o=String(txt).normalize('NFC').replace(/\s+/g,' ').trim(),m=t.match(/\bpensao (?:do |da |de |pro |pra |para o |para a |para )([a-z]{2,20})/);if(r.tipo==='pensao'&&!r.filho&&m&&!/^(filho|filha|meu|minha|salario)$/.test(m[1])){const i=m.index+m[0].length-m[1].length;r.nome=rbCap(o.slice(i,i+m[1].length))}}
   for(const[re,nome]of RB_DESC)if(re.test(t)){r.desc=nome;break}
-  if(!r.desc){const m=t.match(/\b(?:comprei|compra de|compra do|compra da|gastei com|gastei no|gastei na)\s+(?:um |uma |o |a )?([a-z ]{2,30}?)(?= de r\$| r\$| \d|,| no | na | em |$)/);if(m)r.desc=rbCap(m[1].trim())}
+  if(!r.desc){const m=t.match(/\b(?:comprei|compra de|compra do|compra da|gastei com|gastei no|gastei na|paguei)\s+(?:um |uma |uns |umas |o |a |os |as |\d+ )?([a-z][a-z -]{1,30}?)(?= (?:de |a |por |custou |no valor de )?r\$| (?:de |a |por )?\d|,| no | na | em | pelo | pela |$)/);if(m)r.desc=rbCap(m[1].trim().replace(/(^|[ -])([a-z])/g,(x,a,b)=>a+b.toUpperCase()))}
+  {let rs=' '+t+' ';cartoes().forEach(k=>{const w=rbN(k.nome);if(w)rs=rs.split(' '+w+' ').join(' ')});
+    rs=rs.replace(/r\$ ?[\d.,]+|[\d.,]+ ?%|\bdia \d+|\d+ ?x\b|[\d.,]+/g,' ').replace(/\b(conta|contas|de|do|da|dos|das|o|a|os|as|no|na|nos|nas|um|uma|e|em|com|pra|para|pro|meu|minha|eu|tenho|que|preciso|quero|lancar|lanca|lance|cadastrar|cadastra|cadastre|coloca|colocar|coloque|anota|anotar|anote|registrar|registra|paguei|pagar|pago|paga|vence|vencimento|todo|toda|mes|mensal|por|reais|real|valor|reais|gastei|comprei|compra|vezes|parcelas?|cartao|credito|debito|pix|dinheiro|so|esse|este|essa|dividido|metade|hoje|ontem|agora|ai|aqui|isso|ta|bom|beleza|favor|por favor|oi|ola|bolt)\b/g,' ').replace(/[^a-z -]/g,' ').replace(/\s+/g,' ').trim();
+    if(rs&&rs.split(' ').length<=4)r.resto=rbCap(rs.replace(/(^|[ -])([a-z])/g,(x,a,b)=>a+b.toUpperCase()))}
   const cd=cartoes().find(k=>{const w=rbN(k.nome);return w&&new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(t)});if(cd)r.cartao=cd.id;
   else if(/\b(debito|pix|dinheiro|a vista|boleto)\b/.test(t))r.cartao='';
   if(/\b(so esse mes|so este mes|uma vez|avulsa|so dessa vez)\b/.test(t))r.rec=false;else if(/\b(todo mes|por mes|mensal)\b/.test(t))r.rec=true;
@@ -2656,17 +2669,24 @@ function rbLer(txt,d){
   return r}
 let rb=null;
 const AREAS_RB=[['casa','Casa'],['pessoal','Pessoal'],['filhos','Filhos']];
-function rbMsg(txt,de){const el=document.createElement('div');el.className='rbm '+(de==='eu'?'eu':'rb');el.innerHTML=txt;$('#rbMsgs').appendChild(el);requestAnimationFrame(()=>{$('#rbMsgs').scrollTop=$('#rbMsgs').scrollHeight});return el}
+function rbMsg(txt,de,extra){const el=document.createElement('div');el.className='rbm '+(de==='eu'?'eu':'rb');el.innerHTML=txt;$('#rbMsgs').appendChild(el);requestAnimationFrame(()=>{$('#rbMsgs').scrollTop=$('#rbMsgs').scrollHeight});
+  if(de!=='eu'&&rb&&rb.voz){const t=document.createElement('div');t.innerHTML=txt.replace(/<\/dt>/g,': </dt>').replace(/<\/dd>/g,'. </dd>').replace(/<dl/g,' <dl');rbFala((t.textContent||'')+(extra?'. '+extra+'?':''))}return el}
+let rbFalando=0;
+function rbFala(t){if(!window.speechSynthesis||!t)return;const u=new SpeechSynthesisUtterance(t.replace(/R\$\s?([\d.]+),(\d{2})/g,(m,a,b)=>a.replace(/\./g,'')+' reais'+(b!=='00'?' e '+b+' centavos':'')).replace(/·/g,', ').replace(/×/g,' vezes ').replace(/%/g,' por cento'));u.lang='pt-BR';u.rate=1.08;
+  const v=speechSynthesis.getVoices().find(x=>/^pt[-_]BR/i.test(x.lang));if(v)u.voice=v;rbFalando++;
+  u.onend=u.onerror=()=>{rbFalando=Math.max(0,rbFalando-1);if(!rbFalando&&rb&&rb.voz&&rb.campo&&!$('#frb').hidden)setTimeout(()=>rbOuvir(true),300)};speechSynthesis.speak(u)}
 function rbChips(op){$('#rbChips').innerHTML=(op||[]).map(([v,l,pri])=>`<button type="button" class="${pri?'primary':''}" data-rbv="${esc(v)}">${esc(l)}</button>`).join('')}
-function rbPerg(campo,txt,op,dica){rb.campo=campo;rbMsg(txt);rbChips(op);$('#rbIn').placeholder=dica||'Escreva aqui…'}
-function abrirRobo(){fecharTudo();rb={d:{}};$('#rbMsgs').innerHTML='';
+const RB_SIM=/^(sim|s|pode|isso|ok|okay|beleza|confirma|confirmo|lanca|lancar|manda|certo|correto|perfeito|show|bora|exato|isso mesmo|pode lancar|ta certo|esta certo|claro)\b/,RB_NAO=/^(nao|n|cancela|cancelar|errado|ta errado|esta errado|recomeca|recomecar|comecar de novo)\b/;
+const rbOk=()=>['Beleza!','Show!','Anotado.','Certo!','Fechado!'][Math.floor(Math.random()*5)];
+function rbPerg(campo,txt,op,dica){rb.campo=campo;rb.op=op||[];const pre=rb.pref?rb.pref+' ':'';rb.pref=null;rbMsg(pre+txt,undefined,op&&op.length&&op.length<=4&&campo!=='livre'?op.map(o=>o[1]).join(', ou '):'');rbChips(op);$('#rbIn').placeholder=dica||'Escreva ou fale…'}
+function abrirRobo(){fecharTudo();rb={d:{}};try{speechSynthesis.getVoices()}catch(e){}$('#rbMsgs').innerHTML='';
   const nm=nomeEu()||'';
   rbMsg(`Oi${nm?', '+esc(nm.split(' ')[0]):''}! Eu sou o Bolt. Me diga o que quer lançar, do jeito que você falaria.`);
   rbMsg('<span class="rbex">Por exemplo:<br>“Conta de luz 120 reais dia 10”<br>“Mercado 230 no cartão”<br>“Pensão do filho 26% do salário mínimo dia 5”</span>');
   rbPerg('livre','O que vai ser?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão'],['nota','Ler nota fiscal']]);
   abrir('#frb','#rbIn')}
 function rbJunta(novo){for(const[k,v]of Object.entries(novo))if(v!==undefined&&(rb.d[k]===undefined||k==='tipo'&&!rb.d.tipo))rb.d[k]=v}
-function rbProx(){const d=rb.d,c=casal();
+function rbProx(){const d=rb.d,c=casal();if(d.resto){if(d.tipo==='conta'&&!d.nome)d.nome=d.resto;else if(d.tipo==='compra'&&!d.desc)d.desc=d.resto;else if(d.tipo==='pensao'&&!d.nome&&!d.filho)d.nome=d.resto}
   if(!d.tipo)return rbPerg('tipo','É uma conta que vence todo mês, uma compra, ou uma pensão?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão']]);
   if(d.tipo==='fin'){rbMsg('Financiamento e empréstimo têm parcelas e data de fim. Vou abrir o formulário certo pra você.');rbChips([]);setTimeout(()=>{fecharTudo();abrirFin(null)},900);return}
   if(d.tipo==='conta'){
@@ -2681,7 +2701,6 @@ function rbProx(){const d=rb.d,c=casal();
     if(!d.desc)return rbPerg('desc','O que foi comprado?',[...(d.lojaOCR?[[d.lojaOCR,d.lojaOCR]]:[]),['Mercado','Mercado'],['Farmácia','Farmácia'],['Comida','Comida'],['Combustível','Combustível']],'Ex.: Mercado');
     if(!(d.valor>0))return rbPerg('valor',`Quanto deu ${esc(d.desc.toLowerCase())}?`,[],'Ex.: 230,40');
     if(d.cartao===undefined)return rbPerg('cartao','Pagou como?',[...cartoes().map(k=>[k.id,'Cartão '+k.nome]),['','Débito, Pix ou dinheiro']]);
-    if(d.cartao&&!d.n)return rbPerg('n','Foi parcelado?',[[1,'À vista'],[2,'2x'],[3,'3x'],[6,'6x'],[10,'10x'],[12,'12x']],'Ex.: 3');
     return rbResumo()}
   if(d.tipo==='pensao'){
     if(!d.filho&&!d.nome){if(filhos().length)return rbPerg('filho','A pensão é de qual filho?',filhos().map(f=>[f.id,f.nome]),'Ou escreva o nome');
@@ -2694,7 +2713,7 @@ function rbNomeFilho(id){const f=filhos().find(x=>x.id===id);return f?f.nome:''}
 function rbResumo(){const d=rb.d,c=casal(),L=[];rb.campo='resumo';
   if(d.tipo==='conta'){L.push(['Conta',esc(d.nome)],['Valor',brl(d.valor)+(d.rec===false?' · só este mês':' · todo mês')],['Vence','dia '+d.dia],['Área',(AREAS_RB.find(a=>a[0]===d.area)||[,'Casa'])[1]+(d.filho?' · '+esc(rbNomeFilho(d.filho)):'')]);
     if(c&&d.area!=='pessoal')L.push(['Quem paga',d.quem==='0'?'Só '+esc(c.nomes[0]):d.quem==='1'?'Só '+esc(c.nomes[1]):'Dividido meio a meio'])}
-  if(d.tipo==='compra'){const cd=cartoes().find(k=>k.id===d.cartao),n=d.n||1;L.push(['Compra',esc(d.desc)],['Valor',brl(d.valor)+(n>1?' em '+n+'× de '+brl(Math.floor(d.valor*100/n)/100):'')],['Pagamento',cd?'Cartão '+esc(cd.nome):'Débito, Pix ou dinheiro'],['Data',d.dataNota?d.dataNota.split('-').reverse().join('/'):'hoje'])}
+  if(d.tipo==='compra'){const cd=cartoes().find(k=>k.id===d.cartao),n=d.n||1;L.push(['Compra',esc(d.desc)],['Valor',brl(d.valor)+(n>1?' em '+n+'× de '+brl(Math.floor(d.valor*100/n)/100):(cd?' · à vista':''))],['Pagamento',cd?'Cartão '+esc(cd.nome):'Débito, Pix ou dinheiro'],['Data',d.dataNota?d.dataNota.split('-').reverse().join('/'):'hoje'])}
   if(d.tipo==='pensao'){const cur=curYm(),ini=hoje().getDate()>d.dia?addM(cur,1):cur,v=Math.round(d.pct*smEm(ini).valor)/100;d.ini=ini;
     L.push(['Pensão',esc(d.filho?rbNomeFilho(d.filho):d.nome)],['Percentual',d.pct.toLocaleString('pt-BR')+'% do salário mínimo'],['Valor',brl(v)+' por mês'],['Paga','dia '+d.dia+' · a partir de '+MESES[+ini.slice(5)-1]])}
   rbMsg('Confere se está certo:<dl class="rbres">'+L.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+'</dl>');
@@ -2711,13 +2730,13 @@ async function rbLancar(){if(!store){toast('Aguarde: carregando seus dados…');
     await store.save(cp);msg=`${cp.desc} lançado: ${brl(cp.total)}${n>1?' em '+n+'×':''}${cd?' no '+cd.nome:''}.`}
   if(d.tipo==='pensao'){const nome='Pensão '+(d.filho?rbNomeFilho(d.filho):d.nome),b={id:novoId(),cat:'pensao',nome:nome.slice(0,60),pct:d.pct,dia:d.dia,inicio:d.ini,recorrente:true,tipo:'pagar',catg:'',valor:Math.round(d.pct*smEm(d.ini).valor)/100,pagos:{},valores:{},agenda:false};
     if(d.filho)b.filho=d.filho;await store.save(b);msg=`${b.nome} lançada: ${brl(b.valor)} por mês, acompanhando o salário mínimo.`}
-  rbMsg('Pronto! '+esc(msg));rb={d:{}};rbPerg('livre','Quer lançar mais alguma coisa?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão'],['nota','Ler nota fiscal'],['fim','Terminei']])}
+  rbMsg('Pronto! '+esc(msg));rb={d:{},voz:rb.voz};rbPerg('livre','Quer lançar mais alguma coisa?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão'],['nota','Ler nota fiscal'],['fim','Terminei']])}
 function rbResposta(txt,v){const d=rb.d,campo=rb.campo;
   if(v==='ok'&&campo==='resumo')return rbLancar();
-  if(v==='novo'){rb={d:{}};return rbPerg('livre','Tudo bem, vamos de novo. O que vai lançar?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão'],['nota','Ler nota fiscal']])}
+  if(v==='novo'){rb={d:{},voz:rb.voz};return rbPerg('livre','Tudo bem, vamos de novo. O que vai lançar?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão'],['nota','Ler nota fiscal']])}
   if(v==='fim'){fecharTudo();return}
   if(v==='nota'){$('#rbFoto').click();return}
-  if(campo==='confTotal'){if(v==='sim'){d.valor=d.ocrValor;return rbProx()}if(v==='nao'){delete d.ocrValor;return rbProx()}const x=rbNums(rbN(txt)).valor||valor(txt);if(x>0){d.valor=x;return rbProx()}rbMsg('Toque em Sim ou Não, ou escreva o valor certo.');return}
+  if(campo==='confTotal'){if(v==='sim'){d.valor=d.ocrValor;return rbProx()}if(v==='nao'){delete d.ocrValor;return rbProx()}if(RB_SIM.test(rbN(txt))){d.valor=d.ocrValor;return rbProx()}if(RB_NAO.test(rbN(txt))){delete d.ocrValor;return rbProx()}const x=rbNums(rbFal(rbN(txt))).valor||valor(txt);if(x>0){d.valor=x;return rbProx()}rbMsg('Responda sim ou não, ou diga o valor certo.');return}
   const lido=rbLer(txt);
   if(v!==undefined){
     if(campo==='livre'||campo==='tipo')d.tipo=v;
@@ -2726,22 +2745,28 @@ function rbResposta(txt,v){const d=rb.d,campo=rb.campo;
     else if(campo==='n')d.n=+v;else if(campo==='dia')d.dia=+v;else if(campo==='pct')d.pct=+v;
     else if(campo==='nome'){d.nome=v;const a=rbLer(v).area;if(a&&!d.area)d.area=a}else if(campo==='desc')d.desc=v;
     return rbProx()}
+  // texto livre: primeiro vê se a pessoa disse uma das opções
+  {const tn=rbFal(rbN(txt)),curto=tn.split(' ').length<=3;
+    if(campo==='resumo'){if(RB_SIM.test(tn))return rbLancar();if(RB_NAO.test(tn)&&tn.split(' ').length<=3){rb.campo='resumo';rbMsg('Tudo bem. O que eu corrijo? Diga, por exemplo, “valor 130” ou “dia 15”.');rbChips([['ok','Lançar',1],['novo','Começar de novo']]);return}}
+    if(rb.op&&rb.op.length&&(curto||!/^(livre|tipo|nome|desc|valor|dia|pct)$/.test(campo))){let melhor=null,tam=0;
+      for(const[val,lab]of rb.op){const k=rbN(lab),k2=k.replace(/^(so|cartao|dia) /,'');for(const key of[k,k2])if(key.length>=2&&(tn===key||(' '+tn+' ').includes(' '+key+' '))&&key.length>tam){melhor=val;tam=key.length}}
+      if(melhor!==null&&!(campo==='quem'&&tam<3))return rbResposta('',String(melhor))}}
   // texto livre: corrige o campo perguntado e aproveita o resto da frase
-  const n=rbNums(rbN(txt)),limpo=txt.trim().slice(0,60);
+  const n=rbNums(rbFal(rbN(txt))),limpo=txt.trim().slice(0,60);
   if(campo==='resumo'){const t=rbN(txt);if(lido.tipo&&lido.tipo!==d.tipo){rbMsg('Antes, confirme o que está acima: toque em <b>Lançar</b> ou em <b>Começar de novo</b>.');return}
     if(lido.valor>0&&/valor|r\$|reais|\d/.test(t))d.valor=lido.valor;if(lido.dia)d.dia=lido.dia;if(lido.pct)d.pct=lido.pct;if(lido.n)d.n=lido.n;if(lido.cartao!==undefined)d.cartao=lido.cartao;if(lido.quem)d.quem=lido.quem;if(lido.area)d.area=lido.area;
     return rbProx()}
-  if(campo==='valor'){const v2=n.valor>0?n.valor:valor(txt);if(!(v2>0)){rbMsg('Não entendi o valor. Escreva só o número, ex.: 120,50.');return}d.valor=v2}
-  else if(campo==='dia'){const x=n.dia||parseInt(txt);if(!(x>=1&&x<=31)){rbMsg('Escreva um dia de 1 a 31.');return}d.dia=x}
-  else if(campo==='pct'){const x=n.pct||valor(txt);if(!(x>0&&x<=100)){rbMsg('Escreva só o número do percentual, ex.: 26.');return}d.pct=x}
+  if(campo==='valor'){const v2=n.valor>0?n.valor:valor(txt);if(!(v2>0)){rbMsg('Não entendi o valor. Diga ou escreva só o número, por exemplo 120 e 50.');return}d.valor=v2}
+  else if(campo==='dia'){const x=n.dia||parseInt(txt);if(!(x>=1&&x<=31)){rbMsg('Me diga um dia de 1 a 31.');return}d.dia=x}
+  else if(campo==='pct'){const x=n.pct||valor(txt);if(!(x>0&&x<=100)){rbMsg('Me diga só o número do percentual, por exemplo 26.');return}d.pct=x}
   else if(campo==='n'){const x=n.n||parseInt(txt);d.n=x>=1&&x<=48?x:1}
   else if(campo==='nome'){d.nome=lido.nome||rbCap(limpo);if(lido.area&&!d.area)d.area=lido.area}
   else if(campo==='desc'){d.desc=lido.desc||rbCap(limpo)}
   else if(campo==='filho'){const f=filhos().find(x=>rbN(x.nome)===rbN(txt));if(f)d.filho=f.id;else d.nome=rbCap(limpo)}
-  else if((campo==='cartao'&&lido.cartao===undefined)||(campo==='area'&&!lido.area)||(campo==='quem'&&!lido.quem)){rbMsg('Toque numa das opções abaixo.');return}
-  rbJunta(lido);rbProx()}
-$('#frb').addEventListener('submit',e=>{e.preventDefault();const i=$('#rbIn'),txt=i.value.trim();if(!txt||!rb)return;i.value='';rbMsg(esc(txt),'eu');setTimeout(()=>rbResposta(txt),250)});
-$('#rbChips').addEventListener('click',e=>{const b=e.target.closest('[data-rbv]');if(!b||!rb)return;rbMsg(esc(b.textContent),'eu');rbChips([]);setTimeout(()=>rbResposta('',b.dataset.rbv),250)});
+  else if((campo==='cartao'&&lido.cartao===undefined)||(campo==='area'&&!lido.area)||(campo==='quem'&&!lido.quem)){rbMsg('Não peguei. Fale uma das opções ou toque nela.');return}
+  const achou=['valor','nome','desc','dia','pct','cartao','filho'].filter(k=>lido[k]!==undefined).length;if(achou>=1)rb.pref=rbOk();rbJunta(lido);rbProx()}
+$('#frb').addEventListener('submit',e=>{e.preventDefault();const i=$('#rbIn'),txt=i.value.trim();if(!txt||!rb)return;if(e.isTrusted){rb.voz=false;try{speechSynthesis.cancel()}catch(x){}}i.value='';rbMsg(esc(txt),'eu');setTimeout(()=>rbResposta(txt),250)});
+$('#rbChips').addEventListener('click',e=>{const b=e.target.closest('[data-rbv]');if(!b||!rb)return;if(rbRec)rbParar();rbMsg(esc(b.textContent),'eu');rbChips([]);setTimeout(()=>rbResposta('',b.dataset.rbv),250)});
 $('#topRobo').addEventListener('click',abrirRobo);
 // leitura da nota fiscal (NFC-e) pelo QR code
 let jsqrP=null;const carregaJsQR=()=>jsqrP||(jsqrP=new Promise((ok,er)=>{if(window.jsQR)return ok(window.jsQR);const sc=document.createElement('script');sc.src='jsqr.js';sc.onload=()=>ok(window.jsQR);sc.onerror=()=>{jsqrP=null;er(new Error('jsqr'))};document.head.appendChild(sc)}));
@@ -2785,11 +2810,22 @@ $('#rbCam').addEventListener('click',()=>$('#rbFoto').click());
 
 $('#rbFoto').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)rbNota(f)});
 
-{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,bt=$('#rbMic');
-  if(!SR)bt.hidden=true;else{let rec=null;bt.addEventListener('click',()=>{if(rec){rec.stop();return}
-    rec=new SR();rec.lang='pt-BR';rec.interimResults=false;rec.maxAlternatives=1;bt.classList.add('on');bt.setAttribute('aria-pressed','true');
-    rec.onresult=ev=>{const t=ev.results[0][0].transcript;$('#rbIn').value=t;$('#frb').requestSubmit()};
-    rec.onend=rec.onerror=()=>{rec=null;bt.classList.remove('on');bt.setAttribute('aria-pressed','false')};try{rec.start()}catch(e){rec=null;bt.classList.remove('on')}})}}
+const RB_SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rbRec=null;
+function rbParar(){try{if(rbRec)rbRec.abort()}catch(e){}rbRec=null;try{speechSynthesis.cancel()}catch(e){}rbFalando=0;const bt=$('#rbMic');if(bt){bt.classList.remove('on');bt.setAttribute('aria-pressed','false')}const o=$('#rbOuv');if(o)o.remove()}
+function rbOuvir(auto){if(!RB_SR||$('#frb').hidden)return;if(rbRec){const r0=rbRec;rbRec=null;try{r0.stop()}catch(e){}return}
+  try{speechSynthesis.cancel()}catch(e){}rbFalando=0;rb.voz=true;
+  const rec=new RB_SR(),bt=$('#rbMic'),inp=$('#rbIn');rbRec=rec;rec.lang='pt-BR';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+  let txt='',fim=null,enviado=false,ouviu=false;const bolha=rbMsg('<span class="rbouv">Ouvindo…</span>','eu');bolha.id='rbOuv';
+  bt.classList.add('on');bt.setAttribute('aria-pressed','true');
+  const enviar=()=>{if(enviado)return;enviado=true;clearTimeout(fim);try{rec.stop()}catch(e){}bolha.remove();const t=txt.trim();
+    if(t){inp.value='';rbMsg(esc(t),'eu');setTimeout(()=>rbResposta(t),250)}else{rb.voz=false;rbMsg('Não ouvi nada. Toque no microfone e fale de novo, ou escreva.')}};
+  const silencio=()=>{clearTimeout(fim);fim=setTimeout(enviar,ouviu?1400:7000)};
+  rec.onresult=ev=>{let f='',p='';for(let i=0;i<ev.results.length;i++){const x=ev.results[i][0].transcript;if(ev.results[i].isFinal)f+=x;else p+=x}txt=(f+' '+p).replace(/\s+/g,' ').trim();if(txt){ouviu=true;bolha.textContent=txt}silencio()};
+  rec.onerror=ev=>{const e=ev.error;if(e==='no-speech'||e==='aborted'){return}enviado=true;clearTimeout(fim);bolha.remove();rb.voz=false;
+    rbMsg(e==='not-allowed'||e==='service-not-allowed'?(auto?'Toque no microfone para responder.':'O microfone está bloqueado para o Tudo Quitado. Libere nas configurações do celular, ou use o microfone do teclado.'):'Não consegui ouvir agora. Tente de novo ou escreva.')};
+  rec.onend=()=>{if(rbRec===rec)rbRec=null;bt.classList.remove('on');bt.setAttribute('aria-pressed','false');if(!enviado)enviar()};
+  try{rec.start();silencio()}catch(e){rbRec=null;bolha.remove();bt.classList.remove('on')}}
+{const bt=$('#rbMic');if(!RB_SR)bt.hidden=true;else bt.addEventListener('click',()=>rbOuvir(false))}
 
 if(/[?&]bolt(=|&|$)/.test(location.search)){const t0=Date.now(),abre=()=>{if(store||Date.now()-t0>8000){abrirRobo();history.replaceState(null,'',location.pathname+location.hash)}else setTimeout(abre,300)};setTimeout(abre,500)}
 prepararApp();
@@ -2903,7 +2939,7 @@ button{border-radius:999px}.icon{border-radius:50%}
 .rbm{max-width:86%;padding:10px 14px;border-radius:18px;font-size:var(--t-15,15px);line-height:1.4;animation:rbIn .22s ease-out both;overflow-wrap:anywhere}
 .rbm.rb{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line);border-bottom-left-radius:6px;color:var(--ink)}
 .rbm.eu{align-self:flex-end;background:var(--brand);color:var(--brand-ink);border-bottom-right-radius:6px}
-.rbex{color:var(--mute);font-size:var(--t-13,13px)}
+.rbex{color:var(--mute);font-size:var(--t-13,13px)}.rbouv{opacity:.85;animation:rbPulse2 1.2s ease-in-out infinite}@keyframes rbPulse2{50%{opacity:.45}}
 .rbres{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 2px}.rbres dt{color:var(--mute)}.rbres dd{margin:0;font-weight:600}
 .rbchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.rbchips:empty{margin:6px 0}
 .rbchips button{min-height:40px;border-radius:999px;padding:0 16px}
