@@ -29,14 +29,14 @@ form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) auto;gap:1
 label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-2);font-weight:500}
 input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;min-height:42px}
 button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;min-height:42px;padding:0 16px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink)}
-button.pri{background:var(--pri);border-color:var(--pri);color:#fff}button.del{background:transparent;border-color:#d23a3a;color:#d23a3a}button.del:hover{background:#d23a3a;color:#fff}@media(max-width:520px){li{grid-template-columns:1fr 1fr}li>div{grid-column:1/-1}}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}button.del{background:transparent;border-color:#d23a3a;color:#d23a3a}button.del:hover{background:#d23a3a;color:#fff}.acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.acoes button{white-space:nowrap}.nm{display:block;font-size:1.05em}.em{display:block;font-weight:500;color:var(--ink-2,#9aa6bf);font-size:.88em;margin-top:2px;word-break:break-all}@media(max-width:520px){li{grid-template-columns:1fr!important}.acoes{justify-content:stretch}.acoes button{flex:1 1 0;padding:0 8px;font-size:14px}}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .filtro{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .filtro button{min-height:34px;font-size:13px;font-weight:500;padding:0 12px}
 .filtro button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 ul{list-style:none;margin:0;padding:0}
-li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 li b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 li small{color:var(--mute);font-size:13px}
 .tag{font-weight:600}.novo{font:700 11px/1 Manrope,sans-serif;color:#fff;background:var(--pri);border-radius:99px;padding:3px 7px;margin-left:6px;vertical-align:2px}.t-cortesia,.t-admin{color:var(--pri)}.t-pago{color:var(--ok)}.t-teste{color:var(--warn)}.t-lead{color:var(--bad)}.t-off{color:var(--bad)}
@@ -55,7 +55,7 @@ li button{min-height:34px;font-size:13px}
   <section class="card"><h2>Quem usa</h2><div class="nums" id="nums"></div><div class="nums" id="nums2"></div></section>
   <section class="card"><h2>Liberar grátis vitalício por e-mail</h2>
     <form id="fCort"><label>E-mail Google da pessoa<input id="cEmail" type="email" required autocomplete="off" placeholder="nome@gmail.com"></label>
-      <label>Observação (opcional)<input id="cObs" maxlength="80" placeholder="Ex.: Vinicius, amigo"></label>
+      <label>Nome (opcional)<input id="cObs" maxlength="80" placeholder="Ex.: Vinicius"></label>
       <button class="pri" type="submit">Liberar grátis</button></form>
     <p class="msg" id="cMsg">Serve também para quem ainda não se cadastrou: ao entrar com esse Google, já entra liberado, sem pagar nunca. Você vê só quem usa e o plano, nunca as contas dela.</p></section>
   <section class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><h2>Lista</h2><button type="button" id="baixar">Baixar planilha (CSV)</button></div>
@@ -83,19 +83,20 @@ function render(){const c={todos:users.length,lead:0,teste:0,pago:0,cortesia:0,f
   $('#nums').innerHTML=[['Ativos',ativos,1],['Em teste (com cartão)',c.teste],['Pagantes',c.pago],['Grátis vitalício',c.cortesia],['Família (convidados)',c.familia],['Leads (sem cartão)',c.lead],['Sem acesso',c.off]].map(([n,v,d])=>`<div${d?' class="dest"':''}><small>${n}</small><b>${v}</b></div>`).join('');
   $('#nums2').innerHTML=[['Plano mensal (R$ 9,90)',men],['Plano anual (R$ 79,90)',anu],['Receita por mês (estimada)',brl(mrr)]].map(([n,v])=>`<div><small>${n}</small><b>${v}</b></div>`).join('');
   const l=users.filter(u=>filtro==='todos'||grupo(u)===filtro);
-  $('#lista').innerHTML=l.length?l.map(u=>{const[s,cl]=sit(u);return`<li><div><b>${esc(u.email)}${Date.now()-u.criado<2*864e5&&u.plano_salvo!=='cortesia'?' <span class="novo">Novo</span>':''}</b><small><span class="tag ${cl}">${esc(s)}</span>${u.obs?' · '+esc(u.obs):''} · desde ${dt(u.criado)}${u.visto?' · último acesso '+dt(u.visto):''}</small></div>${u.plano_salvo==='cortesia'?`<button data-tira="${esc(u.email)}" aria-label="Tirar grátis de ${esc(u.email)}">Tirar grátis</button>`:`<button class="pri" data-dar="${esc(u.email)}" aria-label="Liberar grátis para ${esc(u.email)}">Liberar grátis</button>`}${['lead','off'].includes(grupo(u))?`<button class="del" data-exc="${esc(u.email)}" aria-label="Excluir ${esc(u.email)}">Excluir</button>`:''}</li>`}).join(''):'<li class="vazio">Ninguém aqui ainda.</li>'}
+  $('#lista').innerHTML=l.length?l.map(u=>{const[s,cl]=sit(u);const nv=Date.now()-u.criado<2*864e5&&u.plano_salvo!=='cortesia'?' <span class="novo">Novo</span>':'';return`<li><div>${u.obs?`<b class="nm">${esc(u.obs)}${nv}</b><span class="em">${esc(u.email)}</span>`:`<b>${esc(u.email)}${nv}</b>`}<small><span class="tag ${cl}">${esc(s)}</span> · desde ${dt(u.criado)}${u.visto?' · último acesso '+dt(u.visto):''}</small></div><div class="acoes"><button data-nome="${esc(u.email)}" aria-label="${u.obs?'Renomear':'Dar nome a'} ${esc(u.email)}">${u.obs?'Renomear':'Nomear'}</button>${u.plano_salvo==='cortesia'?`<button data-tira="${esc(u.email)}" aria-label="Tirar grátis de ${esc(u.email)}">Tirar grátis</button>`:`<button class="pri" data-dar="${esc(u.email)}" aria-label="Liberar grátis para ${esc(u.email)}">Liberar grátis</button>`}<button class="del" data-exc="${esc(u.email)}" aria-label="Excluir ${esc(u.email)}">Excluir</button></div></li>`}).join(''):'<li class="vazio">Ninguém aqui ainda.</li>'}
 async function carregar(){try{const j=await api('/admin/usuarios');users=j.usuarios||[];$('#fora').hidden=true;$('#dentro').hidden=false;render()}
   catch(e){if(e.login)fora('Entre com o Google para abrir o admin','Use a mesma conta do seu painel.');else if(e.status===403)fora('Esta área é só do administrador','Você entrou com uma conta que não tem acesso ao admin.');else fora('Não consegui abrir o admin',e.message)}}
 $('#entrar').onclick=()=>{location.href='app.html?entrar&volta=admin'};
 $('#baixar').onclick=()=>{const l=users.filter(u=>filtro==='todos'||grupo(u)===filtro),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const csv='\ufeff'+[['E-mail','Situação','Observação','Desde','Último acesso'].map(q).join(';'),...l.map(u=>[u.email,sit(u)[0],u.obs||'',dt(u.criado),u.visto?dt(u.visto):''].map(q).join(';'))].join('\r\n');
+  const csv='\ufeff'+[['E-mail','Nome','Situação','Desde','Último acesso'].map(q).join(';'),...l.map(u=>[u.email,u.obs||'',sit(u)[0],dt(u.criado),u.visto?dt(u.visto):''].map(q).join(';'))].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='tudo-quitado-'+(filtro==='todos'?'usuarios':filtro==='lead'?'leads':filtro)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('#filtro').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filtro=b.dataset.f;document.querySelectorAll('#filtro button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
 $('#fCort').onsubmit=async e=>{e.preventDefault();const em=$('#cEmail').value.trim(),b=e.target.querySelector('button');b.disabled=true;
   try{await api('/admin/cortesia',{email:em,obs:$('#cObs').value.trim()});$('#cMsg').textContent='Pronto: '+em+' tem acesso grátis vitalício.';$('#cEmail').value='';$('#cObs').value='';await carregar()}
   catch(er){$('#cMsg').textContent='Não deu certo: '+er.message}b.disabled=false};
-$('#lista').onclick=async e=>{const b=e.target.closest('[data-tira],[data-dar],[data-exc]');if(!b)return;const em=b.dataset.tira||b.dataset.dar||b.dataset.exc;
-  if(b.dataset.exc){if(!confirm('Excluir '+em+' da lista? A pessoa some do admin. Se ela entrar de novo com o Google, volta como um novo cadastro.'))return;b.disabled=true;try{await api('/admin/excluir',{email:em});await carregar()}catch(er){alert('Não deu certo: '+er.message);b.disabled=false}return}
+$('#lista').onclick=async e=>{const b=e.target.closest('[data-tira],[data-dar],[data-exc],[data-nome]');if(!b)return;const em=b.dataset.tira||b.dataset.dar||b.dataset.exc||b.dataset.nome;
+  if(b.dataset.nome){const u=users.find(x=>x.email===em),n=prompt('Nome para '+em+' (deixe vazio para tirar o nome):',u&&u.obs||'');if(n===null)return;b.disabled=true;try{await api('/admin/nomear',{email:em,nome:n.trim()});await carregar()}catch(er){alert('Não deu certo: '+er.message);b.disabled=false}return}
+  if(b.dataset.exc){{const u=users.find(x=>x.email===em);if(!confirm('Excluir '+(u&&u.obs?u.obs+' ('+em+')':em)+'?\n\nA pessoa some do admin e perde o acesso que tiver. Se ela entrar de novo com o Google, volta como um novo cadastro.'))return}b.disabled=true;try{await api('/admin/excluir',{email:em});await carregar()}catch(er){alert('Não deu certo: '+er.message);b.disabled=false}return}
   if(b.dataset.tira?!confirm('Tirar o grátis de '+em+'? A pessoa volta para o plano normal.'):!confirm('Liberar grátis vitalício para '+em+'?'))return;b.disabled=true;
   try{await api(b.dataset.tira?'/admin/tirar-cortesia':'/admin/cortesia',{email:em});await carregar()}catch(er){alert('Não deu certo: '+er.message);b.disabled=false}};
 if(API.startsWith('__'))fora('O servidor ainda não está ligado','Assim que o servidor for publicado, esta página passa a funcionar.');else carregar();
