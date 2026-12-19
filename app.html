@@ -1770,6 +1770,7 @@ function gastosMes(ym){
     if(b.cat==='cartao'){const ls=comprasDo(b.id,ym);let sobra=valMes(b,ym);
       for(const x of ls){sobra-=x.p.v;if(x.c.minha)add(catDe(x.c),x.p.v)}add('Outros',Math.round(sobra*100)/100)}
     else add(catDe(b),valMes(b,ym))}
+  for(const c of compras()){if(c.cartao||!c.minha)continue;const p=parcela(c,ym);if(p)add(catDe(c),p.v)}
   return out;
 }
 function renderHist(){}
@@ -2688,8 +2689,8 @@ function rbPerg(campo,txt,op,dica){rb.campo=campo;rb.op=op||[];const pre=rb.pref
 function abrirRobo(){fecharTudo();rb={d:{}};try{speechSynthesis.getVoices()}catch(e){}$('#rbMsgs').innerHTML='';
   const nm=nomeEu()||'';
   rbMsg(`Oi${nm?', '+esc(nm.split(' ')[0]):''}! Eu sou o Bolt. Me diga o que quer lançar, do jeito que você falaria.`);
-  rbMsg('<span class="rbex">Por exemplo:<br>“Conta de luz 120 reais dia 10”<br>“Mercado 230 no cartão”<br>“Pensão do filho 26% do salário mínimo dia 5”</span>');
-  rbPerg('livre','O que vai ser?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão'],['nota','Ler nota fiscal']]);
+  rbMsg('<span class="rbex">Por exemplo:<br>“Conta de luz 120 reais dia 10”<br>“Mercado 230 no cartão”<br>“Quanto está a fatura do cartão?”<br>“O que falta pagar este mês?”</span>');
+  rbPerg('livre','O que vai ser?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão'],['nota','Ler nota fiscal'],['q:resumo','Resumo do mês']]);
   abrir('#frb','#rbIn')}
 function rbJunta(novo){for(const[k,v]of Object.entries(novo))if(v!==undefined&&(rb.d[k]===undefined||k==='tipo'&&!rb.d.tipo))rb.d[k]=v}
 function rbProx(){const d=rb.d,c=casal();if(d.resto){if(d.tipo==='conta'&&!d.nome)d.nome=d.resto;else if(d.tipo==='compra'&&!d.desc)d.desc=d.resto;else if(d.tipo==='pensao'&&!d.nome&&!d.filho)d.nome=d.resto}
@@ -2746,6 +2747,8 @@ function rbResposta(txt,v){const d=rb.d,campo=rb.campo;
   if(v==='novo'){rb={d:{},voz:rb.voz};return rbPerg('livre','Tudo bem, vamos de novo. O que vai lançar?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão'],['nota','Ler nota fiscal']])}
   if(v==='fim'){fecharTudo();return}
   if(v==='nota'){$('#rbFoto').click();return}
+  if(v&&v.startsWith('q:'))return rbConsulta(v==='q:cartao'?'quanto esta a fatura do cartao':v==='q:falta'?'o que falta pagar':'resumo do mes');
+  if(v===undefined&&(campo==='livre'||campo==='tipo'||campo==='resumo'&&false)&&RB_PERG.test(rbFal(rbN(txt)))&&!/^(sim|nao)\b/.test(rbN(txt)))return rbConsulta(txt);
   if(campo==='confTotal'){if(v==='sim'){d.valor=d.ocrValor;return rbProx()}if(v==='nao'){delete d.ocrValor;return rbProx()}if(RB_SIM.test(rbN(txt))){d.valor=d.ocrValor;return rbProx()}if(RB_NAO.test(rbN(txt))){delete d.ocrValor;return rbProx()}const x=rbNums(rbFal(rbN(txt))).valor||valor(txt);if(x>0){d.valor=x;return rbProx()}rbMsg('Responda sim ou não, ou diga o valor certo.');return}
   const lido=rbLer(txt);
   if(v!==undefined){
@@ -2778,6 +2781,55 @@ function rbResposta(txt,v){const d=rb.d,campo=rb.campo;
 $('#frb').addEventListener('submit',e=>{e.preventDefault();const i=$('#rbIn'),txt=i.value.trim();if(!txt||!rb)return;if(e.isTrusted){rb.voz=false;try{speechSynthesis.cancel()}catch(x){}}i.value='';rbMsg(esc(txt),'eu');setTimeout(()=>rbResposta(txt),250)});
 $('#rbChips').addEventListener('click',e=>{const b=e.target.closest('[data-rbv]');if(!b||!rb)return;if(rbRec)rbParar();rbMsg(esc(b.textContent),'eu');rbChips([]);setTimeout(()=>rbResposta('',b.dataset.rbv),250)});
 $('#topRobo').addEventListener('click',abrirRobo);
+
+// ===== Bolt responde perguntas: quanto gastou, faturas, o que falta pagar (sem IA) =====
+const RB_PERG=/^(quanto|qual|quais|me (fala|diz|diga|mostra|mostre|conta)|resumo|como (esta|ta|estao|tao)|o que (falta|vence|tem)|tem (conta|alguma))|\bquanto\b|\bresumo\b|\?\s*$/;
+function rbMesDe(t){const cur=curYm();if(/mes passado|ultimo mes/.test(t))return addM(cur,-1);if(/proximo mes|mes que vem/.test(t))return addM(cur,1);
+  const M=MESES.map(rbN);for(let i=0;i<12;i++)if(new RegExp('\\b'+M[i]+'\\b').test(t)){const y=+cur.slice(0,4),c=+cur.slice(5)-1;return ymOf(i>c+2?y-1:y,i)}return cur}
+const rbNomeMes=ym=>MESES[+ym.slice(5)-1]+(ym.slice(0,4)!==curYm().slice(0,4)?' de '+ym.slice(0,4):'');
+function rbContasMes(ym,filtro){const[y,m]=ym.split('-').map(Number),L=[];for(const b of contas()){if(b.tipo!=='pagar'||(filtro&&!filtro(b)))continue;const s=status(b,y,m-1);if(!s)continue;const v=valMes(b,ym);if(v>0)L.push({b,s,v})}return L}
+const rbSoma=L=>Math.round(L.reduce((a,x)=>a+x.v,0)*100)/100;
+function rbResponde(html,fala){rb.campo='livre';rb.d={};rbMsg(html,undefined,'',fala||null);rbChips([['q:resumo','Resumo do mês'],['q:cartao','Cartões'],['q:falta','O que falta pagar'],['conta','Lançar algo']])}
+function rbConsulta(txt){const t=rbFal(rbN(txt)),ym=rbMesDe(t),nm=rbNomeMes(ym),lido=rbLer(txt),cur=curYm();
+  // cartões
+  const cds=cartoes(),cd=cds.find(k=>{const w=rbN(k.nome);return w&&(' '+t+' ').includes(' '+w+' ')});
+  if(cd||/\b(cartao|cartoes|fatura|faturas|credito)\b/.test(t)){
+    if(!cds.length)return rbResponde('Você ainda não tem cartão cadastrado. Quando lançar uma compra no cartão, eu passo a acompanhar a fatura.');
+    const L=(cd?[cd]:cds).map(k=>{const v=valMes(k,ym),[y,m]=ym.split('-').map(Number),s=status(k,y,m-1);return{k,v,s}}).filter((x,i,arr)=>cd||x.v>0||arr.every(z=>!(z.v>0)));
+    const linhas=L.map(x=>`<b>${esc(x.k.nome)}</b>: ${brl(x.v)}${x.s?(x.s.pago?' · paga':' · vence dia '+x.s.d.getDate()):''}`);
+    const tot=Math.round(L.reduce((a,x)=>a+x.v,0)*100)/100;
+    return rbResponde((cd?`Fatura de ${nm}:<br>`:`Faturas de ${nm}:<br>`)+linhas.join('<br>')+(L.length>1?`<br>Total: <b>${brl(tot)}</b>`:''),
+      cd?`A fatura do ${cd.nome} em ${nm} está em ${brl(L[0].v)}${L[0].s&&!L[0].s.pago?', vence dia '+L[0].s.d.getDate():''}.`:`Suas faturas de ${nm} somam ${brl(tot)}. `+L.slice(0,3).map(x=>`${x.k.nome}, ${brl(x.v)}`).join('; ')+'.')}
+  // o que falta / vence
+  if(/\b(falta|faltam|pendente|pendentes|a pagar|vence|vencem|vencendo|atrasad)/.test(t)){
+    let L=rbContasMes(ym).filter(x=>!x.s.pago);const hj=hoje();
+    if(/\bhoje\b/.test(t))L=L.filter(x=>x.s.d.toDateString()===hj.toDateString());else if(/\bsemana\b/.test(t))L=L.filter(x=>(x.s.d-hj)/864e5<=7);else if(/atrasad/.test(t))L=L.filter(x=>x.s.cls==='atraso');
+    L.sort((a,b)=>a.s.d-b.s.d);if(!L.length)return rbResponde('Nada pendente aí. Tudo quitado! 🎉'.replace(' 🎉',''),'Nada pendente. Tudo quitado!');
+    const tot=rbSoma(L);
+    return rbResponde(`Falta pagar <b>${brl(tot)}</b> em ${L.length} conta${L.length>1?'s':''}:<br>`+L.slice(0,6).map(x=>`${esc(x.b.nome)}: ${brl(x.v)} · dia ${x.s.d.getDate()}${x.s.cls==='atraso'?' (atrasada)':''}`).join('<br>')+(L.length>6?`<br>e mais ${L.length-6}.`:''),
+      `Falta pagar ${brl(tot)} em ${L.length} conta${L.length>1?'s':''}. `+L.slice(0,3).map(x=>`${x.b.nome}, ${brl(x.v)}, dia ${x.s.d.getDate()}`).join('; ')+'.')}
+  // por área
+  const AR={casa:/\bcasa\b/,pessoal:/\bpessoa(l|is)\b|\bminhas contas\b/,filhos:/\bfilho|filhos|filha|criancas\b/,dividas:/\bdivida|dividas|financiamento|emprestimo/};
+  const fil=filhos().find(f=>(' '+t+' ').includes(' '+rbN(f.nome).split(' ')[0]+' '));
+  let ar=Object.keys(AR).find(k=>AR[k].test(t));if(fil)ar='filhos';
+  if(ar){const L=rbContasMes(ym,b=>areaDe(b)===ar&&(!fil||b.filho===fil.id||rbN(b.nome).includes(rbN(fil.nome).split(' ')[0]))),tot=rbSoma(L),pg=rbSoma(L.filter(x=>x.s.pago)),rot=fil?fil.nome:AREAS.find(a=>a[0]===ar)[1];
+    if(!L.length)return rbResponde(`Não achei contas de ${esc(rot)} em ${nm}.`);
+    return rbResponde(`<b>${esc(rot)}</b> em ${nm}: ${brl(tot)}<br>Pago: ${brl(pg)} · falta: ${brl(Math.round((tot-pg)*100)/100)}<br>`+L.slice(0,5).map(x=>`${esc(x.b.nome)}: ${brl(x.v)}${x.s.pago?' ✓':''}`).join('<br>'),
+      `${rot} em ${nm}: ${brl(tot)}. Já pagou ${brl(pg)}, falta ${brl(Math.round((tot-pg)*100)/100)}.`)}
+  // por categoria ou nome (mercado, farmácia, luz…)
+  const alvo=lido.desc||lido.nome||lido.resto;
+  if(alvo&&!/^(Gastei|Gasto|Gastos|Mes|Total)$/i.test(alvo)){const a=rbN(alvo);let tot=0,n=0;
+    for(const c of compras()){const p=parcela(c,ym);if(!p||!c.minha)continue;if(rbN(c.desc).includes(a)||rbN(catDe(c)).includes(a)||(a==='mercado'&&catDe(c)==='Alimentação')){tot+=p.v;n++}}
+    for(const x of rbContasMes(ym))if(rbN(x.b.nome).includes(a)){tot+=x.v;n++}
+    tot=Math.round(tot*100)/100;
+    if(n)return rbResponde(`Com <b>${esc(alvo)}</b> em ${nm}: <b>${brl(tot)}</b> (${n} lançamento${n>1?'s':''}).`,`Com ${alvo} em ${nm}, ${brl(tot)}.`);
+    if(/quanto|gastei|gasto/.test(t))return rbResponde(`Não achei nada de ${esc(alvo)} em ${nm}.`)}
+  // resumo do mês
+  const L=rbContasMes(ym),tot=rbSoma(L),pg=rbSoma(L.filter(x=>x.s.pago)),g=gastosMes(ym),cats=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const avista=Math.round(compras().filter(c=>!c.cartao&&c.minha).reduce((a,c)=>{const p=parcela(c,ym);return a+(p?p.v:0)},0)*100)/100;
+  if(!L.length&&!avista)return rbResponde(`Ainda não tem nada lançado em ${nm}.`);
+  return rbResponde(`<b>Resumo de ${nm}</b><br>Contas do mês: ${brl(tot)}<br>Já pago: ${brl(pg)} · falta: ${brl(Math.round((tot-pg)*100)/100)}`+(avista?`<br>Gastos no Pix/débito: ${brl(avista)}`:'')+(cats.length?'<br>Onde mais vai: '+cats.map(([c,v])=>`${esc(c)} ${brl(Math.round(v*100)/100)}`).join(', '):''),
+    `Em ${nm}, suas contas somam ${brl(tot)}. Já pagou ${brl(pg)} e falta ${brl(Math.round((tot-pg)*100)/100)}.`+(cats.length?` Onde mais vai: ${cats[0][0]}, ${brl(Math.round(cats[0][1]*100)/100)}.`:''))}
 // leitura da nota fiscal (NFC-e) pelo QR code
 let jsqrP=null;const carregaJsQR=()=>jsqrP||(jsqrP=new Promise((ok,er)=>{if(window.jsQR)return ok(window.jsQR);const sc=document.createElement('script');sc.src='jsqr.js';sc.onload=()=>ok(window.jsQR);sc.onerror=()=>{jsqrP=null;er(new Error('jsqr'))};document.head.appendChild(sc)}));
 async function lerQR(file){const Q=await carregaJsQR(),url=URL.createObjectURL(file);try{const img=await new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src=url});
