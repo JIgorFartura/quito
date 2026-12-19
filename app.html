@@ -2669,8 +2669,8 @@ function rbLer(txt,d){
   return r}
 let rb=null;
 const AREAS_RB=[['casa','Casa'],['pessoal','Pessoal'],['filhos','Filhos']];
-function rbMsg(txt,de,extra){const el=document.createElement('div');el.className='rbm '+(de==='eu'?'eu':'rb');el.innerHTML=txt;$('#rbMsgs').appendChild(el);requestAnimationFrame(()=>{$('#rbMsgs').scrollTop=$('#rbMsgs').scrollHeight});
-  if(de!=='eu'&&rb&&rb.voz){const t=document.createElement('div');t.innerHTML=txt.replace(/<\/dt>/g,': </dt>').replace(/<\/dd>/g,'. </dd>').replace(/<dl/g,' <dl');rbFala((t.textContent||'')+(extra?'. '+extra+'?':''))}return el}
+function rbMsg(txt,de,extra,fala){const el=document.createElement('div');el.className='rbm '+(de==='eu'?'eu':'rb');el.innerHTML=txt;$('#rbMsgs').appendChild(el);requestAnimationFrame(()=>{$('#rbMsgs').scrollTop=$('#rbMsgs').scrollHeight});
+  if(de!=='eu'&&rb&&rb.voz&&fala){rbFala(fala)}else if(de!=='eu'&&rb&&rb.voz){const t=document.createElement('div');t.innerHTML=txt.replace(/<\/dt>/g,': </dt>').replace(/<\/dd>/g,'. </dd>').replace(/<dl/g,' <dl');rbFala((t.textContent||'').trim()+(extra?(/[?!.]$/.test((t.textContent||'').trim())?' ':'. ')+extra+'?':''))}return el}
 let rbFalando=0,rbVoz=null;const rbUts=[];
 const RB_MASC=/daniel|felipe|ricardo|ant[oô]nio|francisco|thiago|f[aá]bio|donato|j[uú]lio|humberto|val[eé]rio|reed|eddy|rocko|grandpa|ptd|pte|male|mascul/i,RB_FEM=/luciana|maria|francisca|leila|helena|camila|vit[oó]ria|tha[ií]s|joana|fernanda|raquel|sandy|shelley|grandma|flo|afs|female|femin|google portugu/i;
 function rbEscolheVoz(){try{const vs=speechSynthesis.getVoices().filter(x=>/^pt[-_]BR/i.test(x.lang));rbVoz=vs.find(x=>RB_MASC.test(x.name+' '+x.voiceURI))||vs.find(x=>!RB_FEM.test(x.name+' '+x.voiceURI))||null;rbVoz&&(rbVoz._masc=RB_MASC.test(rbVoz.name+' '+rbVoz.voiceURI));if(!rbVoz){const v=vs[0];if(v){rbVoz=v;rbVoz._masc=false}}}catch(e){}}
@@ -2680,7 +2680,7 @@ function rbFala(t){if(!window.speechSynthesis||!t)return;const u=new SpeechSynth
   rbFalando++;rbUts.push(u);let feito=false;
   const fim=()=>{if(feito)return;feito=true;clearTimeout(tm);const k=rbUts.indexOf(u);if(k>=0)rbUts.splice(k,1);rbFalando=Math.max(0,rbFalando-1);
     if(!rbFalando&&rb&&rb.voz&&rb.campo&&!$('#frb').hidden)setTimeout(()=>{if(!rbFalando&&!rbRec&&rb&&rb.voz)rbOuvir(true)},700)};
-  const tm=setTimeout(fim,1500+t.length*75);u.onend=u.onerror=fim;speechSynthesis.speak(u)}
+  const tm=setTimeout(fim,1200+t.length*68);u.onend=u.onerror=fim;speechSynthesis.speak(u)}
 function rbChips(op){$('#rbChips').innerHTML=(op||[]).map(([v,l,pri])=>`<button type="button" class="${pri?'primary':''}" data-rbv="${esc(v)}">${esc(l)}</button>`).join('')}
 const RB_SIM=/^(sim|s|pode|isso|ok|okay|beleza|confirma|confirmo|lanca|lancar|manda|certo|correto|perfeito|show|bora|exato|isso mesmo|pode lancar|ta certo|esta certo|claro)\b/,RB_NAO=/^(nao|n|cancela|cancelar|errado|ta errado|esta errado|recomeca|recomecar|comecar de novo)\b/;
 const rbOk=()=>['Beleza!','Show!','Anotado.','Certo!','Fechado!'][Math.floor(Math.random()*5)];
@@ -2722,7 +2722,11 @@ function rbResumo(){const d=rb.d,c=casal(),L=[];rb.campo='resumo';
   if(d.tipo==='compra'){const cd=cartoes().find(k=>k.id===d.cartao),n=d.n||1;L.push(['Compra',esc(d.desc)],['Valor',brl(d.valor)+(n>1?' em '+n+'× de '+brl(Math.floor(d.valor*100/n)/100):(cd?' · à vista':''))],['Pagamento',cd?'Cartão '+esc(cd.nome):'Débito, Pix ou dinheiro'],['Data',d.dataNota?d.dataNota.split('-').reverse().join('/'):'hoje'])}
   if(d.tipo==='pensao'){const cur=curYm(),ini=hoje().getDate()>d.dia?addM(cur,1):cur,v=Math.round(d.pct*smEm(ini).valor)/100;d.ini=ini;
     L.push(['Pensão',esc(d.filho?rbNomeFilho(d.filho):d.nome)],['Percentual',d.pct.toLocaleString('pt-BR')+'% do salário mínimo'],['Valor',brl(v)+' por mês'],['Paga','dia '+d.dia+' · a partir de '+MESES[+ini.slice(5)-1]])}
-  rbMsg('Confere se está certo:<dl class="rbres">'+L.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+'</dl>');
+  let F='';{const cd=cartoes().find(k=>k.id===d.cartao),n=d.n||1;
+    if(d.tipo==='conta')F=`${d.nome}, ${brl(d.valor)}, ${d.rec===false?'só este mês':'todo mês'}, vence dia ${d.dia}`+(c&&d.area!=='pessoal'?(d.quem==='0'?', só '+c.nomes[0]:d.quem==='1'?', só '+c.nomes[1]:', dividido'):'');
+    if(d.tipo==='compra')F=`${d.desc}, ${brl(d.valor)}`+(n>1?` em ${n} vezes`:'')+(cd?', no cartão '+cd.nome:', no débito, Pix ou dinheiro');
+    if(d.tipo==='pensao')F=`Pensão ${d.filho?rbNomeFilho(d.filho):d.nome}, ${d.pct.toLocaleString('pt-BR')}% do salário mínimo, ${brl(Math.round(d.pct*smEm(d.ini).valor)/100)} por mês, dia ${d.dia}`}
+  rbMsg('Confere se está certo:<dl class="rbres">'+L.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+'</dl>',undefined,'',F+'. Posso lançar?');
   rbChips([['ok','Lançar',1],['novo','Começar de novo']]);$('#rbIn').placeholder='Ou corrija aqui'}
 async function rbLancar(){if(!store){toast('Aguarde: carregando seus dados…');return}const d=rb.d,c=casal();let msg;
   const fazDiv=b=>{if(!c||b.area==='pessoal')return;if(d.quem==='0')b.div=100;else if(d.quem==='1')b.div=0;else delete b.div};
