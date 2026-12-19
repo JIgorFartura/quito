@@ -2766,6 +2766,7 @@ $('#rbFoto').addEventListener('change',e=>{const f=e.target.files&&e.target.file
     rec.onresult=ev=>{const t=ev.results[0][0].transcript;$('#rbIn').value=t;$('#frb').requestSubmit()};
     rec.onend=rec.onerror=()=>{rec=null;bt.classList.remove('on');bt.setAttribute('aria-pressed','false')};try{rec.start()}catch(e){rec=null;bt.classList.remove('on')}})}}
 
+if(/[?&]bolt(=|&|$)/.test(location.search)){const t0=Date.now(),abre=()=>{if(store||Date.now()-t0>8000){abrirRobo();history.replaceState(null,'',location.pathname+location.hash)}else setTimeout(abre,300)};setTimeout(abre,500)}
 prepararApp();
 iniciar();
 }
