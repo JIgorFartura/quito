@@ -2677,7 +2677,7 @@ function rbProx(){const d=rb.d,c=casal();
     if(c&&d.area!=='pessoal'&&d.quem===undefined)return rbPerg('quem','Quem paga essa conta?',[['d','Dividido meio a meio'],['0','Só '+c.nomes[0]],['1','Só '+c.nomes[1]]]);
     return rbResumo()}
   if(d.tipo==='compra'){
-    if(!d.desc)return rbPerg('desc','O que foi comprado?',[['Mercado','Mercado'],['Farmácia','Farmácia'],['Comida','Comida'],['Combustível','Combustível']],'Ex.: Mercado');
+    if(!d.desc)return rbPerg('desc','O que foi comprado?',[...(d.lojaOCR?[[d.lojaOCR,d.lojaOCR]]:[]),['Mercado','Mercado'],['Farmácia','Farmácia'],['Comida','Comida'],['Combustível','Combustível']],'Ex.: Mercado');
     if(!(d.valor>0))return rbPerg('valor',`Quanto deu ${esc(d.desc.toLowerCase())}?`,[],'Ex.: 230,40');
     if(d.cartao===undefined)return rbPerg('cartao','Pagou como?',[...cartoes().map(k=>[k.id,'Cartão '+k.nome]),['','Débito, Pix ou dinheiro']]);
     if(d.cartao&&!d.n)return rbPerg('n','Foi parcelado?',[[1,'À vista'],[2,'2x'],[3,'3x'],[6,'6x'],[10,'10x'],[12,'12x']],'Ex.: 3');
@@ -2716,6 +2716,7 @@ function rbResposta(txt,v){const d=rb.d,campo=rb.campo;
   if(v==='novo'){rb={d:{}};return rbPerg('livre','Tudo bem, vamos de novo. O que vai lançar?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão'],['nota','Ler nota fiscal']])}
   if(v==='fim'){fecharTudo();return}
   if(v==='nota'){$('#rbFoto').click();return}
+  if(campo==='confTotal'){if(v==='sim'){d.valor=d.ocrValor;return rbProx()}if(v==='nao'){delete d.ocrValor;return rbProx()}const x=rbNums(rbN(txt)).valor||valor(txt);if(x>0){d.valor=x;return rbProx()}rbMsg('Toque em Sim ou Não, ou escreva o valor certo.');return}
   const lido=rbLer(txt);
   if(v!==undefined){
     if(campo==='livre'||campo==='tipo')d.tipo=v;
@@ -2749,7 +2750,11 @@ async function lerQR(file){const Q=await carregaJsQR(),url=URL.createObjectURL(f
 const tituloLoja=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim().replace(/(^|[\s.\-/])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Ltda|S\.?a|Me|Eireli|Epp)\.?$/i,'').trim().slice(0,40);
 async function rbNota(file){rb=rb&&rb.d?rb:{d:{}};rbChips([]);rbMsg('Foto da nota','eu');const lendo=rbMsg('Lendo o QR code da nota…');
   let txt=null;try{txt=await lerQR(file)}catch(e){}
-  if(!txt||!/^https?:\/\//i.test(txt)||!/\|/.test(txt)){lendo.innerHTML='Não achei o QR code da nota nessa foto. Tente de novo, com o QR code inteiro e nítido, ou me diga o valor e onde foi a compra.';rb.d={tipo:'compra'};return rbPerg('desc','O que foi comprado?',[['Mercado','Mercado'],['Farmácia','Farmácia'],['nota','Tentar outra foto']],'Ex.: Mercado')}
+  if(!txt||!/^https?:\/\//i.test(txt)||!/\|/.test(txt)){lendo.innerHTML='Essa nota não tem QR code. Vou ler o total dela… <span class="rbex">(na primeira vez demora alguns segundos)</span>';
+    let o=null;try{o=await lerTotal(file)}catch(e){}
+    rb.d={tipo:'compra'};if(o&&o.loja)rb.d.lojaOCR=o.loja;
+    if(o&&o.total>0){rb.d.ocrValor=o.total;lendo.innerHTML='Li a nota.';return rbPerg('confTotal',`O total da nota é <b>${brl(o.total)}</b>?`,[['sim','Sim',1],['nao','Não']],'Ou escreva o valor certo')}
+    lendo.innerHTML='Não consegui ler o total nessa foto. Me diga o valor.';return rbProx()}
   const p=(new URL(txt).searchParams.get('p')||txt.split('p=')[1]||'').split('|'),chave=(p[0]||'').replace(/\D/g,'');
   const d={tipo:'compra',desc:'Mercado'};if(chave.length===44){const aa=chave.slice(2,4),mm=chave.slice(4,6);d.mesNota='20'+aa+'-'+mm}
   if(p.length>=8&&valor(p[4])>0){d.valor=valor(p[4]);if(/^\d{2}$/.test(p[3]||''))d.dataNota=d.mesNota+'-'+p[3]}
@@ -2757,6 +2762,17 @@ async function rbNota(file){rb=rb&&rb.d?rb:{d:{}};rbChips([]);rbMsg('Foto da not
   if(d.dataNota&&d.dataNota>ymdOf(hoje()))delete d.dataNota;
   lendo.innerHTML=d.valor>0?`Li a nota: <b>${esc(d.desc)}</b>, ${brl(d.valor)}${d.dataNota?', de '+d.dataNota.split('-').reverse().join('/'):''}.`:'Li o QR code, mas a Receita não respondeu com o valor agora.';
   rb.d=d;if(d.dataNota)delete d.mesNota;rbProx()}
+
+// sem QR code: lê o total da nota pela foto (OCR no próprio celular, sem custo)
+let tessP=null;const carregaTess=()=>tessP||(tessP=new Promise((ok,er)=>{if(window.Tesseract)return ok(window.Tesseract);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>ok(window.Tesseract);sc.onerror=()=>{tessP=null;er(new Error('ocr'))};document.head.appendChild(sc)}));
+function totalDoTexto(tx){const L=String(tx||'').split(/\n+/).map(x=>x.trim()).filter(Boolean),dinheiro=x=>{const m=x.match(/\d{1,3}(?:[.\s]\d{3})*,\d{2}|\d+[.,]\d{2}\b/g);return m?valor(m[m.length-1].replace(/\s/g,'').replace(/\.(\d{2})$/,',$1')):null};
+  const n=L.map(x=>rbN(x));let tot=null;
+  for(const re of[/valor a pagar|total a pagar/,/valor total|total da compra|total geral/,/\btotal\b/]){for(let i=0;i<L.length;i++){if(!re.test(n[i])||/qtd|quant|itens|desconto|troco|tributo|imposto|aprox/.test(n[i]))continue;const v=dinheiro(L[i])||(L[i+1]&&dinheiro(L[i+1]));if(v>0){tot=v;break}}if(tot)break}
+  let loja=null;for(const x of L.slice(0,4)){const y=x.replace(/[^A-Za-zÀ-ú .&-]/g,'').trim();if(y.length>=4&&!/cnpj|cupom|nota|fiscal|documento|danfe/i.test(rbN(y))){loja=tituloLoja(y);break}}
+  return{total:tot,loja}}
+async function lerTotal(file){const T=await carregaTess(),url=URL.createObjectURL(file);try{const img=await new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src=url});
+  const k=Math.min(1,1700/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);const cx=cv.getContext('2d');cx.filter='grayscale(1) contrast(1.4)';cx.drawImage(img,0,0,cv.width,cv.height);
+  const w=await T.createWorker('por',1,{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/por@1.0.0/4.0.0_best_int',gzip:true});try{const r=await w.recognize(cv);return totalDoTexto(r.data.text)}finally{w.terminate()}}finally{URL.revokeObjectURL(url)}}
 $('#rbCam').addEventListener('click',()=>$('#rbFoto').click());
 $('#rbFoto').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)rbNota(f)});
 
