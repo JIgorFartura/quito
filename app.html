@@ -2633,8 +2633,8 @@ const RB_CONTAS=[
   [/\b(celular|telefone|vivo|tim|claro)\b/,'Celular','pessoal'],[/\bacademia\b/,'Academia','pessoal'],[/\bterapia|psicologo|psicologa\b/,'Terapia','pessoal'],
   [/\bplano de saude|convenio\b/,'Plano de saúde','pessoal'],[/\bseguro\b/,'Seguro','casa'],[/\bipva\b/,'IPVA','pessoal'],
   [/\b(escola|colegio|creche|mensalidade escolar)\b/,'Escola','filhos'],[/\b(curso|ingles|natacao|judo|bale|futebol)\b/,null,'filhos']];
-const RB_COMPRA=/\b(mercado|supermercado|compra|comprei|gastei|farmacia|padaria|ifood|restaurante|lanche|posto|gasolina|combustivel|uber|99|roupa|roupas|loja|shopping|feira|acougue|presente|sapato|tenis|eletro|geladeira|celular novo|notebook)\b/;
-const RB_DESC=[[/supermercado|mercado|feira|acougue/,'Mercado'],[/farmacia/,'Farmácia'],[/padaria/,'Padaria'],[/ifood|restaurante|lanche/,'Comida'],[/posto|gasolina|combustivel/,'Combustível'],[/uber|\b99\b/,'Transporte'],[/roupa|sapato|tenis/,'Roupas']];
+const RB_COMPRA=/\b(mercado|supermercado|compra|comprei|gastei|farmacia|padaria|ifood|restaurante|lanche|posto|gasolina|combustivel|uber|99 ?pop|99 ?taxi|roupa|roupas|loja|shopping|feira|acougue|presente|sapato|tenis|eletro|geladeira|celular novo|notebook)\b/;
+const RB_DESC=[[/supermercado|mercado|feira|acougue/,'Mercado'],[/farmacia/,'Farmácia'],[/padaria/,'Padaria'],[/ifood|restaurante|lanche/,'Comida'],[/posto|gasolina|combustivel/,'Combustível'],[/uber|\b99 ?(pop|taxi)\b/,'Transporte'],[/roupa|sapato|tenis/,'Roupas']];
 const rbCap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
 function rbNums(txt){
   const out={vals:[]},re=/(r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(\s*(?:%|por ?cento|reais|real|contos?|pila|x\b|vezes|parcelas?|mil\b))?/g;let m;
@@ -2688,16 +2688,21 @@ const rbOk=()=>['Beleza!','Show!','Anotado.','Certo!','Fechado!'][Math.floor(Mat
 function rbPerg(campo,txt,op,dica){rb.campo=campo;rb.op=op||[];const pre=rb.pref?rb.pref+' ':'';rb.pref=null;rbMsg(pre+txt,undefined,op&&op.length&&op.length<=4&&campo!=='livre'?op.map(o=>o[1]).join(', ou '):'');rbChips(op);$('#rbIn').placeholder=dica||'Escreva ou fale…'}
 function abrirRobo(){fecharTudo();rb={d:{}};try{speechSynthesis.getVoices()}catch(e){}$('#rbMsgs').innerHTML='';
   const nm=nomeEu()||'';
+  if(rbPrim()){rb.prim=true;rbMsg(`Oi${nm?', '+esc(nm.split(' ')[0]):''}! Eu sou o Bolt. Vamos montar suas contas juntos? Leva uns 2 minutos.`);
+    rbMsg('<span class="rbex">Me fale uma conta por vez, do jeito que você falaria:<br>“Aluguel 1.200 dia 5”<br>“Luz 180 dia 10”<br>Ou toque numa delas abaixo.</span>');
+    const tem=contas().map(b=>rbN(b.nome));rbPerg('livre','Qual a primeira?',RB_COMUNS.filter(n=>!tem.includes(rbN(n))).slice(0,5).map(n=>['n:'+n,n]));abrir('#frb','#rbIn');return}
   rbMsg(`Oi${nm?', '+esc(nm.split(' ')[0]):''}! Eu sou o Bolt. Me diga o que quer lançar, do jeito que você falaria.`);
-  rbMsg('<span class="rbex">Por exemplo:<br>“Conta de luz 120 reais dia 10”<br>“Mercado 230 no cartão”<br>“Quanto está a fatura do cartão?”<br>“O que falta pagar este mês?”</span>');
+  rbMsg('<span class="rbex">Por exemplo:<br>“Conta de luz 120 reais dia 10”<br>“Mercado 230 no cartão”<br>“Paguei a luz”<br>“Quanto está a fatura do cartão?”<br>“Desfaz o último”</span>');
   rbPerg('livre','O que vai ser?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão'],['nota','Ler nota fiscal'],['q:resumo','Resumo do mês']]);
   abrir('#frb','#rbIn')}
 function rbJunta(novo){for(const[k,v]of Object.entries(novo))if(v!==undefined&&(rb.d[k]===undefined||k==='tipo'&&!rb.d.tipo))rb.d[k]=v}
-function rbProx(){const d=rb.d,c=casal();if(d.resto){if(d.tipo==='conta'&&!d.nome)d.nome=d.resto;else if(d.tipo==='compra'&&!d.desc)d.desc=d.resto;else if(d.tipo==='pensao'&&!d.nome&&!d.filho)d.nome=d.resto}
+function rbProx(){const d=rb.d,c=casal();if(!d.tipo&&rb.prim&&(d.valor>0||d.nome||d.resto))d.tipo='conta';if(d.resto){if(d.tipo==='conta'&&!d.nome)d.nome=d.resto;else if(d.tipo==='compra'&&!d.desc)d.desc=d.resto;else if(d.tipo==='pensao'&&!d.nome&&!d.filho)d.nome=d.resto}
   if(!d.tipo)return rbPerg('tipo','É uma conta que vence todo mês, uma compra, ou uma pensão?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão']]);
   if(d.tipo==='fin'){rbMsg('Financiamento e empréstimo têm parcelas e data de fim. Vou abrir o formulário certo pra você.');rbChips([]);setTimeout(()=>{fecharTudo();abrirFin(null)},900);return}
   if(d.tipo==='conta'){
     if(!d.nome)return rbPerg('nome','Qual o nome da conta?',[['Luz','Luz'],['Água','Água'],['Internet','Internet'],['Aluguel','Aluguel']],'Ex.: Luz');
+    if(!d.dup){const ex=rbDup(d);if(ex){const ym=curYm(),[y,m]=ym.split('-').map(Number),st=status(ex,y,m-1);d.dupId=ex.id;
+      return rbPerg('dup',`Você já tem ${esc(ex.nome)} de ${brl(valMes(ex,ym))}, vence dia ${ex.dia||'—'}. O que eu faço?`,[...(st&&!st.pago?[['pagar','Marcar como paga']]:[]),['upd','Atualizar o valor'],['nova','Criar outra']])}else d.dup='nova'}
     if(!(d.valor>0))return rbPerg('valor',`Qual o valor de ${esc(d.nome)}?`,[],'Ex.: 120,50');
     if(!d.dia)return rbPerg('dia','Vence em que dia do mês?',[5,10,15,20,25].map(x=>[x,'Dia '+x]),'Ex.: 10');
     if(!d.area)return rbPerg('area','Essa conta é de qual área?',AREAS_RB.map(([v,l])=>[v,l]));
@@ -2735,18 +2740,37 @@ async function rbLancar(){if(!store){toast('Aguarde: carregando seus dados…');
     if(b.recorrente){b.dia=d.dia;b.inicio=cur}else b.data=cur+'-'+pad(Math.min(d.dia,dim(+cur.slice(0,4),+cur.slice(5)-1)));
     if(d.area&&d.area!=='casa')b.area=d.area;if(d.filho&&d.filho!=='-')b.filho=d.filho;
     if(b.area==='pessoal'&&LS.get('mc-g',{}).dividido)b.dono=meuId();fazDiv(b);
-    await store.save(b);msg=`${b.nome} lançada: ${brl(b.valor)}, vence dia ${d.dia}.`}
+    await store.save(b);rbUlt={tipo:'novo',id:b.id,nome:b.nome};msg=`${b.nome} lançada: ${brl(b.valor)}, vence dia ${d.dia}.`}
   if(d.tipo==='compra'){const cd=cartoes().find(k=>k.id===d.cartao),hj=d.dataNota||ymdOf(hoje()),n=cd?(d.n||1):1;
     const cp={id:novoId(),k:'compra',minha:true,desc:d.desc.slice(0,60),pessoa:'',catg:catDe({desc:d.desc}),total:d.valor,n,inicio:cd&&cd.fech?faturaDe(cd,hj):curYm(),data:hj,parc:null,cartao:cd?cd.id:'',recebidos:{}};
-    await store.save(cp);msg=`${cp.desc} lançado: ${brl(cp.total)}${n>1?' em '+n+'×':''}${cd?' no '+cd.nome:''}.`}
+    await store.save(cp);rbUlt={tipo:'novo',id:cp.id,nome:cp.desc};msg=`${cp.desc} lançado: ${brl(cp.total)}${n>1?' em '+n+'×':''}${cd?' no '+cd.nome:''}.`}
   if(d.tipo==='pensao'){const nome='Pensão '+(d.filho?rbNomeFilho(d.filho):d.nome),b={id:novoId(),cat:'pensao',nome:nome.slice(0,60),pct:d.pct,dia:d.dia,inicio:d.ini,recorrente:true,tipo:'pagar',catg:'',valor:Math.round(d.pct*smEm(d.ini).valor)/100,pagos:{},valores:{},agenda:false};
-    if(d.filho)b.filho=d.filho;await store.save(b);msg=`${b.nome} lançada: ${brl(b.valor)} por mês, acompanhando o salário mínimo.`}
-  rbMsg('Pronto! '+esc(msg));rb={d:{},voz:rb.voz};rbPerg('livre','Quer lançar mais alguma coisa?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão'],['nota','Ler nota fiscal'],['fim','Terminei']])}
+    if(d.filho)b.filho=d.filho;await store.save(b);rbUlt={tipo:'novo',id:b.id,nome:b.nome};msg=`${b.nome} lançada: ${brl(b.valor)} por mês, acompanhando o salário mínimo.`}
+  rbMsg('Pronto! '+esc(msg));rbUso();rb={d:{},voz:rb.voz};rbMais()}
 function rbResposta(txt,v){const d=rb.d,campo=rb.campo;
   if(v==='ok'&&campo==='resumo')return rbLancar();
   if(v==='novo'){rb={d:{},voz:rb.voz};return rbPerg('livre','Tudo bem, vamos de novo. O que vai lançar?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão'],['nota','Ler nota fiscal']])}
-  if(v==='fim'){fecharTudo();return}
+  if(v==='fim'||(v===undefined&&/^(terminei|tchau|so isso|era isso|e so isso|fim|acabou|obrigad[oa]|valeu|ja era|pode fechar|fecha)\b/.test(rbN(txt||'')))){rbMsg('Fechado! Qualquer coisa, é só me chamar.');setTimeout(()=>fecharTudo(),900);return}
   if(v==='nota'){$('#rbFoto').click();return}
+  if(v&&v.startsWith('n:')){rb.d={tipo:'conta',nome:v.slice(2),prim:1};const a=rbLer(v.slice(2)).area;if(a)rb.d.area=a;return rbProx()}
+  {const tn=rbFal(rbN(txt||''));
+    if(campo==='quemPagou'){let q=v;if(q===undefined){const c=casal();q=c&&new RegExp('\\b'+rbN(c.nomes[1])+'\\b').test(tn)?'1':c&&(new RegExp('\\b'+rbN(c.nomes[0])+'\\b').test(tn)||/\beu\b/.test(tn))?'0':null;if(/\beu\b/.test(tn))q=String(euIdx())}
+      if(q==null){if(RB_PERG.test(tn)){rb.d={};return rbConsulta(txt)}rbMsg('Não peguei. Fale o nome de quem pagou.');return}const p=d.pagar,b=docs.find(x=>x.id===p.id);if(b)return rbPagarConta(b,p.ym,p.vPago,q);return rbMais()}
+    if(campo==='qualPagar'){let id=v;if(id===undefined){const o=(rb.op||[]).find(([i,l])=>tn.includes(rbN(l).split(' · ')[0]));id=o&&o[0]}if(!id){rbMsg('Toque na conta que você pagou.');return}
+      const b=docs.find(x=>x.id===id);if(b)return rbPagarConta(b,d.ym,d.vPago>0?d.vPago:null);return rbMais()}
+    if(campo==='apagar'){const sim=v==='sim'||(v===undefined&&RB_SIM.test(tn)),nao=v==='nao'||(v===undefined&&RB_NAO.test(tn));
+      if(sim){const x=d.apagar;(async()=>{const antes=JSON.parse(JSON.stringify(x.d));if(x.k==='compra')await store.del(x.id);else await excluirConta(x.id);rbUlt={tipo:'apagado',antes,nome:x.nome};rbMsg(`Apaguei ${esc(x.nome)}. Se foi engano, diga “desfaz”.`);rb.d={};rbMais()})();return}
+      if(nao){rbMsg('Tudo bem, não apaguei.');rb.d={};return rbMais()}rbMsg('Responda sim ou não.');return}
+    if(campo==='dup'){let o=v;if(o===undefined){if(/paga|paguei/.test(tn))o='pagar';else if(/atualiz|muda|troca|novo valor/.test(tn))o='upd';else if(/outra|nova|criar/.test(tn))o='nova';else if(rbNums(tn).valor>0){o='upd';d.valor=rbNums(tn).valor}}
+      const ex=docs.find(x=>x.id===d.dupId);if(!o||!ex){rbMsg('Não peguei. Fale “marcar como paga”, “atualizar o valor” ou “criar outra”.');return}
+      if(o==='pagar')return rbPagarConta(ex,curYm(),d.valor>0&&Math.abs(d.valor-valMes(ex,curYm()))>0.004?d.valor:null);
+      if(o==='nova'){d.dup='nova';return rbProx()}
+      d.dup='upd';if(!(d.valor>0))return rbPerg('valorUpd',`Qual o novo valor de ${esc(ex.nome)}?`,[],'Ex.: 130');
+      return rbAtualiza(ex,d)}
+    if(campo==='valorUpd'){const x=rbNums(tn).valor||valor(txt);if(!(x>0)){rbMsg('Me diga só o número, por exemplo 130.');return}d.valor=x;const ex=docs.find(y=>y.id===d.dupId);return rbAtualiza(ex,d)}
+    if(v===undefined&&/^(desfaz|desfazer|desfaca|volta|voltar|cancela o ultimo|cancelar o ultimo|apaga o ultimo|apagar o ultimo|errei)\b/.test(tn))return rbDesfaz();
+    if(v===undefined&&(campo==='livre'||campo==='tipo')){const m=tn.match(/^(?:apaga|apagar|apague|exclui|excluir|exclua|remove|remover|remova|deleta|deletar|tira|tirar)\s+(.+)$/);if(m)return rbApagar(m[1]);
+      if(/\b(paguei|quitei|ja paguei|foi paga|foi pago|ta paga|esta paga|marca (como )?paga|marcar (como )?paga|pode marcar)\b/.test(tn)&&!RB_PERG.test(tn)){if(rbPagar(txt))return;const l2=rbLer(txt);if(!(l2.valor>0)){const al=l2.nome||l2.resto||l2.desc;rbMsg(al?`Não achei ${esc(al)} em aberto neste mês pra marcar como paga. Se quiser cadastrar, me diga o valor e o dia.`:'O que você pagou? Diga o nome, tipo “paguei a luz”.');return rbMais()}}}}
   if(v&&v.startsWith('q:'))return rbConsulta(v==='q:cartao'?'quanto esta a fatura do cartao':v==='q:falta'?'o que falta pagar':'resumo do mes');
   if(v===undefined&&(campo==='livre'||campo==='tipo'||campo==='resumo'&&false)&&RB_PERG.test(rbFal(rbN(txt)))&&!/^(sim|nao)\b/.test(rbN(txt)))return rbConsulta(txt);
   if(campo==='confTotal'){if(v==='sim'){d.valor=d.ocrValor;return rbProx()}if(v==='nao'){delete d.ocrValor;return rbProx()}if(RB_SIM.test(rbN(txt))){d.valor=d.ocrValor;return rbProx()}if(RB_NAO.test(rbN(txt))){delete d.ocrValor;return rbProx()}const x=rbNums(rbFal(rbN(txt))).valor||valor(txt);if(x>0){d.valor=x;return rbProx()}rbMsg('Responda sim ou não, ou diga o valor certo.');return}
@@ -2782,6 +2806,43 @@ $('#frb').addEventListener('submit',e=>{e.preventDefault();const i=$('#rbIn'),tx
 $('#rbChips').addEventListener('click',e=>{const b=e.target.closest('[data-rbv]');if(!b||!rb)return;if(rbRec)rbParar();rbMsg(esc(b.textContent),'eu');rbChips([]);setTimeout(()=>rbResposta('',b.dataset.rbv),250)});
 $('#topRobo').addEventListener('click',abrirRobo);
 
+
+// ===== Bolt: pagar, desfazer, apagar, evitar repetidas, primeiros passos =====
+let rbUlt=null;const rbUso=()=>{try{apiTQ('/evento',{t:'bolt'}).catch(()=>{})}catch(e){}};
+const RB_COMUNS=['Aluguel','Condomínio','Luz','Água','Internet','Celular','Gás','Escola','Academia','Plano de saúde'];
+const rbPrim=()=>contas().filter(b=>b.cat!=='cartao').length<3;
+function rbMais(){if(rbPrim()||rb.prim){rb.prim=true;const tem=contas().map(b=>rbN(b.nome)),fal=RB_COMUNS.filter(n=>!tem.includes(rbN(n))).slice(0,4);
+    return rbPerg('livre','Boa! Qual a próxima conta? Pode falar tudo junto, tipo “internet 99 dia 15”.',[...fal.map(n=>['n:'+n,n]),['fim','Terminei']])}
+  rbPerg('livre','Quer lançar mais alguma coisa?',[['conta','Conta do mês'],['compra','Compra ou gasto'],['pensao','Pensão'],['nota','Ler nota fiscal'],['fim','Terminei']])}
+const rbMesNome=ym=>MESES[+ym.slice(5)-1];
+function rbAchaContas(t,lido,soAbertas){const ym=rbMesDe(t),[y,m]=ym.split('-').map(Number),pad=' '+t+' ',alvo=rbN(lido.nome||lido.resto||lido.desc||'');
+  const L=contas().filter(b=>b.tipo==='pagar').map(b=>({b,s:status(b,y,m-1)})).filter(x=>x.s);
+  let ach=L.filter(x=>{const n=rbN(x.b.nome);return n&&(pad.includes(' '+n+' ')||(alvo&&(n===alvo||n.split(' ')[0]===alvo.split(' ')[0]&&alvo.length>=3)))});
+  if(soAbertas&&ach.some(x=>!x.s.pago))ach=ach.filter(x=>!x.s.pago);return{ym,ach}}
+async function rbPagarConta(b,ym,vPago,por){const c=casal();
+  if(c&&por===undefined&&areaDe(b)!=='pessoal'&&b.cat!=='cartao'){rb.d={pagar:{id:b.id,ym,vPago}};return rbPerg('quemPagou',`Quem pagou ${esc(b.nome)}?`,[['0',c.nomes[0]],['1',c.nomes[1]]])}
+  const antes=JSON.parse(JSON.stringify(b));try{await marcar(b.id,null,ym,vPago!=null?vPago:undefined,por!=null?+por:undefined)}catch(e){}
+  rbUlt={tipo:'pago',id:b.id,antes,nome:b.nome};rbUso();
+  rbMsg(`Pronto! ${esc(b.cat==='cartao'?'Fatura '+b.nome:b.nome)} de ${rbMesNome(ym)} marcada como paga${vPago!=null?' ('+brl(vPago)+')':''}.`);rb.d={};rbMais()}
+function rbPagar(txt){const t=rbFal(rbN(txt)),lido=rbLer(txt),{ym,ach}=rbAchaContas(t,lido,true);
+  if(!ach.length)return false;
+  if(ach.length>1&&!ach.every(x=>x.b.id===ach[0].b.id)){rb.d={pagarOp:ach.map(x=>x.b.id),ym,vPago:lido.valor};rbPerg('qualPagar','Qual delas você pagou?',ach.slice(0,4).map(x=>[x.b.id,x.b.nome+' · '+brl(valMes(x.b,ym))]));return true}
+  const x=ach[0];if(x.s.pago){rbMsg(`${esc(x.b.nome)} de ${rbMesNome(ym)} já está paga.`);rbMais();return true}
+  rbPagarConta(x.b,ym,lido.valor>0?lido.valor:null);return true}
+async function rbDesfaz(){if(!rbUlt){rbMsg('Não tenho nada pra desfazer agora.');return rbMais()}const u=rbUlt;rbUlt=null;
+  if(u.tipo==='novo'){const b=docs.find(x=>x.id===u.id);if(b){if(b.k==='compra')await store.del(b.id);else await excluirConta(b.id)}rbMsg(`Desfeito: tirei ${esc(u.nome)}.`)}
+  else if(u.tipo==='pago'||u.tipo==='upd'){await store.save(u.antes);rbMsg(u.tipo==='pago'?`Desfeito: ${esc(u.nome)} voltou a ficar em aberto.`:`Desfeito: ${esc(u.nome)} voltou ao valor de antes.`)}
+  else if(u.tipo==='apagado'){await store.save(u.antes);rbMsg(`Desfeito: ${esc(u.nome)} voltou.`)}
+  rbMais()}
+function rbApagar(alvoTxt){const a=rbN(alvoTxt).replace(/^(a|o|as|os|conta|compra|lancamento|da|do|de) /g,'').replace(/^(conta|compra) (de |da |do )?/,'').trim();if(!a){rbMsg('O que você quer apagar? Diga o nome, tipo “apaga a Coca-Cola”.');return rbMais()}
+  const it=[...compras().filter(c=>c.minha!==false).map(c=>({id:c.id,nome:c.desc,k:'compra',v:c.total,d:c})),...contas().map(b=>({id:b.id,nome:b.nome,k:'conta',v:b.valor,d:b}))].filter(x=>rbN(x.nome).includes(a)||a.includes(rbN(x.nome)));
+  if(!it.length){rbMsg(`Não achei nada chamado “${esc(alvoTxt)}”.`);return rbMais()}
+  const x=it.sort((p,q)=>(q.d.data||q.d.inicio||'').localeCompare(p.d.data||p.d.inicio||''))[0];rb.d={apagar:x};
+  rbPerg('apagar',`Apagar ${esc(x.nome)}${x.v>0?' ('+brl(x.v)+(x.k==='conta'?' por mês':'')+')':''}? ${x.k==='conta'?'Isso tira a conta de todos os meses.':''}`,[['sim','Sim, apagar',1],['nao','Não']])}
+function rbDup(d){const n=rbN(d.nome);return contas().find(b=>b.cat==='fixa'&&b.tipo==='pagar'&&rbN(b.nome)===n&&(b.recorrente?!b.fim||b.fim>=curYm():String(b.data||'').slice(0,7)>=curYm()))}
+
+async function rbAtualiza(ex,d){const antes=JSON.parse(JSON.stringify(ex)),nb={...ex,valor:d.valor};if(d.dia)nb.dia=d.dia;if(nb.valores&&nb.valores[curYm()]!=null){nb.valores={...nb.valores};delete nb.valores[curYm()]}
+  await store.save(nb);rbUlt={tipo:'upd',antes,nome:ex.nome};rbUso();rbMsg(`Pronto! ${esc(ex.nome)} agora é ${brl(d.valor)}${d.dia?', vence dia '+d.dia:''}.`);rb.d={};rbMais()}
 // ===== Bolt responde perguntas: quanto gastou, faturas, o que falta pagar (sem IA) =====
 const RB_PERG=/^(quanto|qual|quais|me (fala|diz|diga|mostra|mostre|conta)|resumo|como (esta|ta|estao|tao)|o que (falta|vence|tem)|tem (conta|alguma))|\bquanto\b|\bresumo\b|\?\s*$/;
 function rbMesDe(t){const cur=curYm();if(/mes passado|ultimo mes/.test(t))return addM(cur,-1);if(/proximo mes|mes que vem/.test(t))return addM(cur,1);
@@ -2863,8 +2924,8 @@ async function lerTotal(file){const T=await carregaTess(),url=URL.createObjectUR
   const w=await T.createWorker('por',1,{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/por@1.0.0/4.0.0_best_int',gzip:true});try{const r=await w.recognize(cv);return totalDoTexto(r.data.text)}finally{w.terminate()}}finally{URL.revokeObjectURL(url)}}
 $('#rbCam').addEventListener('click',()=>$('#rbFoto').click());
 // o Bolt se apresenta para quem entra (uma vez por aparelho)
-{const vis=()=>{const b=$('#boltOi');if(LS.get('mc-bolt-oi',0)||/[?&]bolt(=|&|$)/.test(location.search))return;
-  if(!store||document.querySelector('.bvfundo')||!$('#onb').hidden||!$('#drawer').hidden){setTimeout(vis,1500);return}b.hidden=false;LS.set('mc-bolt-oi',1)};
+{const vis=()=>{const b=$('#boltOi');if(/[?&]bolt(=|&|$)/.test(location.search))return;if(store&&rbPrim()){if(sessionStorage.getItem('mc-bolt-oi-s'))return;$('#boltOiT').textContent='Oi! Eu sou o Bolt. Vamos montar suas contas?';b.querySelector('p').textContent='Me fale cada conta do jeito que você falaria, tipo “aluguel 1.200 dia 5”, e eu organizo tudo. Leva uns 2 minutos.';$('#boltOiSim').textContent='Montar com o Bolt';}else if(LS.get('mc-bolt-oi',0))return;
+  if(!store||document.querySelector('.bvfundo')||!$('#onb').hidden||!$('#drawer').hidden){setTimeout(vis,1500);return}b.hidden=false;sessionStorage.setItem('mc-bolt-oi-s','1');if(!rbPrim())LS.set('mc-bolt-oi',1)};
   setTimeout(vis,1800);
   $('#boltOiSim').addEventListener('click',()=>{$('#boltOi').hidden=true;abrirRobo()});
   $('#boltOiNao').addEventListener('click',()=>{$('#boltOi').hidden=true;toast('Quando quiser, é só tocar no robozinho lá em cima.')});

@@ -45,14 +45,14 @@ li button{min-height:34px;font-size:13px}
 .vazio{color:var(--mute);padding:14px 0 0}
 #fora{text-align:center;padding:40px 20px}
 @media(max-width:640px){.nums{grid-template-columns:repeat(2,1fr)}form{grid-template-columns:1fr}}
-</style>
+.nums small.sub{display:block;margin-top:4px;font-size:.78em;opacity:.75}</style>
 </head>
 <body>
 <main>
 <header><img src="icone-quito-192.png" alt=""><h1>Admin</h1><a href="app.html">Voltar ao painel</a></header>
 <div id="fora" class="card" hidden><h2 id="foraTit">Entre com o Google para abrir o admin</h2><p class="msg" id="foraTxt">Use a mesma conta do seu painel.</p><button class="pri" id="entrar" style="margin-top:12px">Entrar com Google</button></div>
 <div id="dentro" hidden>
-  <section class="card"><h2>Quem usa</h2><div class="nums" id="nums"></div><div class="nums" id="nums2"></div></section>
+  <section class="card"><h2>Quem usa</h2><div class="nums" id="nums"></div><div class="nums" id="nums2"></div><div class="nums" id="nums3"></div></section>
   <section class="card"><h2>Liberar grátis vitalício por e-mail</h2>
     <form id="fCort"><label>E-mail Google da pessoa<input id="cEmail" type="email" required autocomplete="off" placeholder="nome@gmail.com"></label>
       <label>Nome (opcional)<input id="cObs" maxlength="80" placeholder="Ex.: Vinicius"></label>
@@ -82,8 +82,10 @@ function render(){const c={todos:users.length,lead:0,teste:0,pago:0,cortesia:0,f
   const ativos=c.teste+c.pago+c.cortesia+users.filter(u=>grupo(u)==='familia'&&u.ativo).length,mrr=men*9.9+anu*79.9/12;
   $('#nums').innerHTML=[['Ativos',ativos,1],['Em teste (com cartão)',c.teste],['Pagantes',c.pago],['Grátis vitalício',c.cortesia],['Família (convidados)',c.familia],['Leads (sem cartão)',c.lead],['Sem acesso',c.off]].map(([n,v,d])=>`<div${d?' class="dest"':''}><small>${n}</small><b>${v}</b></div>`).join('');
   $('#nums2').innerHTML=[['Plano mensal (R$ 9,90)',men],['Plano anual (R$ 79,90)',anu],['Receita por mês (estimada)',brl(mrr)]].map(([n,v])=>`<div><small>${n}</small><b>${v}</b></div>`).join('');
+  const bolt=users.filter(u=>u.bolt>0),bTot=users.reduce((a,u)=>a+(u.bolt||0),0),enc=c.pago+c.off,conv=enc?Math.round(c.pago*100/enc):null;
+  $('#nums3').innerHTML=[['Usam o Bolt',bolt.length],['Lançamentos pelo Bolt',bTot],['Conversão do teste',conv==null?'—':conv+'%',conv==null?'Ninguém terminou o teste ainda':(c.pago===1?'1 pagou':c.pago+' pagaram')+' de '+enc+' que terminaram o teste']].map(([n,v,d])=>`<div><small>${n}</small><b>${v}</b>${d?`<small class="sub">${d}</small>`:''}</div>`).join('');
   const l=users.filter(u=>filtro==='todos'||grupo(u)===filtro);
-  $('#lista').innerHTML=l.length?l.map(u=>{const[s,cl]=sit(u);const nv=Date.now()-u.criado<2*864e5&&u.plano_salvo!=='cortesia'?' <span class="novo">Novo</span>':'';return`<li><div>${u.obs?`<b class="nm">${esc(u.obs)}${nv}</b><span class="em">${esc(u.email)}</span>`:`<b>${esc(u.email)}${nv}</b>`}<small><span class="tag ${cl}">${esc(s)}</span> · desde ${dt(u.criado)}${u.visto?' · último acesso '+dt(u.visto):''}</small></div><div class="acoes"><button data-nome="${esc(u.email)}" aria-label="${u.obs?'Renomear':'Dar nome a'} ${esc(u.email)}">${u.obs?'Renomear':'Nomear'}</button>${u.plano_salvo==='cortesia'?`<button data-tira="${esc(u.email)}" aria-label="Tirar grátis de ${esc(u.email)}">Tirar grátis</button>`:`<button class="pri" data-dar="${esc(u.email)}" aria-label="Liberar grátis para ${esc(u.email)}">Liberar grátis</button>`}<button class="del" data-exc="${esc(u.email)}" aria-label="Excluir ${esc(u.email)}">Excluir</button></div></li>`}).join(''):'<li class="vazio">Ninguém aqui ainda.</li>'}
+  $('#lista').innerHTML=l.length?l.map(u=>{const[s,cl]=sit(u);const nv=Date.now()-u.criado<2*864e5&&u.plano_salvo!=='cortesia'?' <span class="novo">Novo</span>':'';return`<li><div>${u.obs?`<b class="nm">${esc(u.obs)}${nv}</b><span class="em">${esc(u.email)}</span>`:`<b>${esc(u.email)}${nv}</b>`}<small><span class="tag ${cl}">${esc(s)}</span> · desde ${dt(u.criado)}${u.visto?' · último acesso '+dt(u.visto):''}${u.bolt>0?' · Bolt: '+u.bolt+' lançamento'+(u.bolt>1?'s':''):''}</small></div><div class="acoes"><button data-nome="${esc(u.email)}" aria-label="${u.obs?'Renomear':'Dar nome a'} ${esc(u.email)}">${u.obs?'Renomear':'Nomear'}</button>${u.plano_salvo==='cortesia'?`<button data-tira="${esc(u.email)}" aria-label="Tirar grátis de ${esc(u.email)}">Tirar grátis</button>`:`<button class="pri" data-dar="${esc(u.email)}" aria-label="Liberar grátis para ${esc(u.email)}">Liberar grátis</button>`}<button class="del" data-exc="${esc(u.email)}" aria-label="Excluir ${esc(u.email)}">Excluir</button></div></li>`}).join(''):'<li class="vazio">Ninguém aqui ainda.</li>'}
 async function carregar(){try{const j=await api('/admin/usuarios');users=j.usuarios||[];$('#fora').hidden=true;$('#dentro').hidden=false;render()}
   catch(e){if(e.login)fora('Entre com o Google para abrir o admin','Use a mesma conta do seu painel.');else if(e.status===403)fora('Esta área é só do administrador','Você entrou com uma conta que não tem acesso ao admin.');else fora('Não consegui abrir o admin',e.message)}}
 $('#entrar').onclick=()=>{location.href='app.html?entrar&volta=admin'};
