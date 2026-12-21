@@ -1,4 +1,4 @@
-const V='tudoquitado-v38',CORE=['./','index.html','app.html','privacidade.html','app-contas.webmanifest','icone-quito-180.png','icone-quito-192.png','icone-quito-512.png'];
+const V='tudoquitado-v39',CORE=['./','index.html','app.html','privacidade.html','app-contas.webmanifest','icone-quito-180.png','icone-quito-192.png','icone-quito-512.png'];
 const chave=u=>{const n=new URL(u).pathname.split('/').pop();return n||'index.html'};
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -17,9 +17,21 @@ async function textoLemb(){
   const t=await idbGet('teste');if(t&&Date.now()-t<5*60000){await idbDel('teste');return{title:'Lembretes ativados',body:'É assim que o Tudo Quitado vai te avisar das contas.'}}
   const l=await idbGet('lemb'),it=(l&&l.itens)||[],h=new Date(),hj=dStr(h),am=dStr(new Date(h.getFullYear(),h.getMonth(),h.getDate()+1));
   const H=it.filter(x=>x.d===hj),A=it.filter(x=>x.d===am),lista=xs=>xs.slice(0,3).map(x=>x.t+' '+brl(x.v)).join(' · ')+(xs.length>3?' e mais '+(xs.length-3):'');
-  if(H.length)return{title:H.length===1?H[0].t+' vence hoje':H.length+' contas vencem hoje',body:lista(H)+(A.length?'. Amanhã: '+A.length+(A.length===1?' conta':' contas'):'')};
-  if(A.length)return{title:A.length===1?A[0].t+' vence amanhã':A.length+' contas vencem amanhã',body:lista(A)};
+  const pg=x=>x&&x.id&&x.ym?x.id+'~'+x.ym:null;
+  if(H.length)return{title:H.length===1?H[0].t+' vence hoje':H.length+' contas vencem hoje',body:lista(H)+(A.length?'. Amanhã: '+A.length+(A.length===1?' conta':' contas'):''),pg:H.length===1&&!A.length?pg(H[0]):null};
+  if(A.length)return{title:A.length===1?A[0].t+' vence amanhã':A.length+' contas vencem amanhã',body:lista(A),pg:A.length===1?pg(A[0]):null};
   return{title:'Tudo Quitado',body:'Tem conta vencendo. Abra para conferir.'}}
-self.addEventListener('push',e=>{e.waitUntil(textoLemb().then(m=>self.registration.showNotification(m.title,{body:m.body,icon:'icone-quito-192.png',badge:'icone-quito-192.png',tag:'tq-lembrete',renotify:true,data:{url:'app.html#avisos'}})))});
-self.addEventListener('notificationclick',e=>{e.notification.close();const url=new URL((e.notification.data&&e.notification.data.url)||'app.html',self.registration.scope).href;
+const API='https://tudoquitado-api.joseigorfartura.workers.dev';
+/* aviso da família: o servidor manda só quem pagou e o id; o nome e o valor saem dos dados deste aparelho */
+async function msgsFam(){try{const sub=await self.registration.pushManager.getSubscription();if(!sub)return[];
+  const r=await fetch(API+'/push/msg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ep:sub.endpoint})});const j=await r.json();return Array.isArray(j.msgs)?j.msgs:[]}catch(e){return[]}}
+async function mostrar(){const ms=await msgsFam();
+  if(ms.length){const l=await idbGet('lemb'),it=(l&&l.itens)||[];
+    return Promise.all(ms.map(m=>{const x=it.find(z=>z.id===m.id&&z.ym===m.ym),q=String(m.quem||'').slice(0,30)||'Alguém da família';
+      return self.registration.showNotification(x?q+' pagou '+x.t:q+' marcou uma conta como paga',{body:x?brl(x.v)+' · já está como paga no Tudo Quitado':'Toque para ver as contas.',icon:'icone-quito-192.png',badge:'icone-quito-192.png',tag:'tq-fam-'+m.id+'-'+m.ym,data:{url:'app.html#contas'}})}))}
+  const m=await textoLemb(),o={body:m.body,icon:'icone-quito-192.png',badge:'icone-quito-192.png',tag:'tq-lembrete',renotify:true,data:{url:'app.html#avisos'}};
+  if(m.pg){o.data={url:'app.html#pagar='+m.pg,pg:m.pg};o.actions=[{action:'pago',title:'Paguei'},{action:'ver',title:'Ver contas'}]}
+  return self.registration.showNotification(m.title,o)}
+self.addEventListener('push',e=>{e.waitUntil(mostrar())});
+self.addEventListener('notificationclick',e=>{e.notification.close();const dt=e.notification.data||{};let u=dt.url||'app.html';if(dt.pg&&e.action==='pago')u='app.html#pagar='+dt.pg+'~ok';else if(e.action==='ver')u='app.html#avisos';const url=new URL(u,self.registration.scope).href;
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if(c.url.startsWith(self.registration.scope)&&'focus' in c){if('navigate' in c)c.navigate(url).catch(()=>{});return c.focus()}}return clients.openWindow(url)}))});
